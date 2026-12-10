@@ -6278,7 +6278,10 @@
                 contentEl.innerHTML = `
                     <div class="relative aspect-[16/10] w-full bg-obsidian overflow-hidden">
                         ${hasImg ? `
-                            <img src="${escapeHTML(product.imageUrl)}" alt="${escapeHTML(product.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover">
+                            <img src="${escapeHTML(product.imageUrl)}" alt="${escapeHTML(product.title)}" onclick="event.stopPropagation(); openReceiptLightbox(this.src, '${escapeHTML(product.title)}', 'صورة المنتج');" title="اضغط لتكبير الصورة" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="cursor-zoom-in h-full w-full object-cover">
+                            <button type="button" onclick="event.stopPropagation(); openReceiptLightbox('${escapeHTML(product.imageUrl)}', '${escapeHTML(product.title)}', 'صورة المنتج');" class="z-10 absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-obsidian/85 border border-white/20 px-2.5 py-1 text-[10px] font-black text-white shadow-lg active:scale-95 transition-transform">
+                                <span>🔍 تكبير</span>
+                            </button>
                         ` : ''}
                         ${buildCoverFallbackHTML(product, cat, !hasImg, 'detail')}
                         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-surface to-transparent"></div>
@@ -7765,10 +7768,11 @@
                 openExternalAppLink(`https://t.me/${tgUser}`);
             }
 
-            function openReceiptLightbox(imgSrc, orderId) {
+            function openReceiptLightbox(imgSrc, orderId, customLabel) {
                 if (!imgSrc) return;
                 document.getElementById('lightbox-img').src = imgSrc;
-                document.getElementById('lightbox-order-label').textContent = 'صورة وصل التحويل — ' + (orderId || '');
+                const prefix = customLabel || 'صورة وصل التحويل';
+                document.getElementById('lightbox-order-label').textContent = orderId ? (prefix + ' — ' + orderId) : prefix;
                 document.getElementById('receipt-lightbox-modal').classList.remove('hidden');
             }
 
