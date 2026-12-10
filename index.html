@@ -8253,6 +8253,10 @@
             function openAdminDashboard(initialTab) {
                 if (!isAdminUnlocked) { openPinModal(); return; }
                 syncContactAndPaymentDisplays();
+                if (initialTab === 'editor') {
+                    openProductEditorFor(null);
+                    return;
+                }
                 document.getElementById('admin-dashboard-modal').classList.remove('hidden');
                 switchAdminTab(initialTab || 'orders');
             }
@@ -8588,7 +8592,7 @@
                                     <span style="display:${hasImg ? 'none' : 'block'};" class="text-lg">${cat.icon}</span>
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${cat.name}</span>
+                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(p, cat)}</span>
                                     <h5 class="text-xs font-black text-white truncate mt-0.5">${escapeHTML(p.title)}</h5>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
@@ -8615,15 +8619,23 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-12 gap-1.5 items-center pt-2 border-t border-slate-800/60">
-                                <div class="col-span-9">
-                                    <label class="block text-[9px] font-bold text-gold-light mb-0.5">🔄 تغيير / نقل إلى قسم آخر:</label>
-                                    <select id="quick-cat-${p.id}" class="w-full rounded-xl bg-obsidian border border-slate-700 py-1.5 px-2 text-[11px] font-bold text-white focus:border-gold focus:outline-none">
-                                        ${CATEGORIES.map(c => `<option value="${c.id}" ${c.id === p.category ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}
-                                    </select>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800/60">
+                                <div class="grid grid-cols-12 gap-1.5 items-center">
+                                    <div class="col-span-9">
+                                        <label class="block text-[9px] font-bold text-gold-light mb-0.5">🔄 تغيير / نقل إلى قسم آخر:</label>
+                                        <select id="quick-cat-${p.id}" onchange="updateQuickSubCategoryUI('${p.id}')" class="w-full rounded-xl bg-obsidian border border-slate-700 py-1.5 px-2 text-[11px] font-bold text-white focus:border-gold focus:outline-none">
+                                            ${CATEGORIES.map(c => `<option value="${c.id}" ${c.id === p.category ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}
+                                        </select>
+                                    </div>
+                                    <div class="col-span-3 pt-3.5">
+                                        <button type="button" onclick="quickMoveProductCategory('${p.id}')" class="w-full rounded-xl bg-gold/15 border border-gold/45 hover:bg-gold hover:text-obsidian text-gold-light font-black text-[11px] py-1.5 active:scale-95 transition-all">نقل ⇄</button>
+                                    </div>
                                 </div>
-                                <div class="col-span-3 pt-3.5">
-                                    <button type="button" onclick="quickMoveProductCategory('${p.id}')" class="w-full rounded-xl bg-gold/15 border border-gold/45 hover:bg-gold hover:text-obsidian text-gold-light font-black text-[11px] py-1.5 active:scale-95 transition-all">نقل ⇄</button>
+                                <div id="quick-subcat-wrap-${p.id}" class="${(p.category === 'pc' || p.category === 'gamepass') ? '' : 'hidden'}">
+                                    <label class="block text-[9px] font-bold ${p.category === 'pc' ? 'text-amber-300' : 'text-xbox-neon'} mb-0.5">📂 القسم الفرعي (ألعاب / حساب جديد / تجديد):</label>
+                                    <select id="quick-subcat-${p.id}" class="w-full rounded-xl bg-obsidian border ${p.category === 'pc' ? 'border-amber-500/45' : 'border-xbox-neon/45'} py-1.5 px-2 text-[11px] font-bold text-white focus:border-xbox-neon focus:outline-none">
+                                        ${(p.category === 'pc' ? PC_SUBCATEGORIES : GAMEPASS_SUBCATEGORIES).map(s => `<option value="${s.id}" ${s.id === (p.category === 'pc' ? normalizePcSubCategory(p.subCategory) : normalizeGamepassSubCategory(p.subCategory)) ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('')}
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -8631,41 +8643,71 @@
                 }).join('');
             }
 
-            function applyCategoryChangeToProduct(p, newCatId) {
-                const normCatId = normalizeCategoryId(newCatId);
-                if (!p || p.category === normCatId) return false;
-                const oldCat = getCategoryById(p.category);
-                const newCat = getCategoryById(normCatId);
-                p.category = newCat.id;
-                p.themeGradient = newCat.fallbackGradient;
-                p.accentHex = newCat.accentHex;
-                p.artTag = newCat.id === 'owned_accounts' ? 'OWNED ACCOUNT'
-                    : newCat.id === 'pc' ? 'PC GAMING'
-                    : newCat.id === 'playstation' ? 'PLAYSTATION'
-                    : newCat.channel === 'telegram' ? 'طريقة تشغيل'
-                    : 'XBOX SERIES X|S';
-                if (oldCat.channel !== newCat.channel) {
-                    p.deliveryType = newCat.channel === 'telegram'
-                        ? 'تسليم عبر تليكرام @Satans04'
-                        : 'تسليم فوري عبر واتساب المتجر';
+            function updateQuickSubCategoryUI(productId) {
+                const catEl = document.getElementById('quick-cat-' + productId);
+                const wrapEl = document.getElementById('quick-subcat-wrap-' + productId);
+                const subEl = document.getElementById('quick-subcat-' + productId);
+                if (!catEl || !wrapEl || !subEl) return;
+                const val = catEl.value;
+                if (val === 'pc' || val === 'gamepass') {
+                    const list = val === 'pc' ? PC_SUBCATEGORIES : GAMEPASS_SUBCATEGORIES;
+                    const p = products.find(item => item.id === productId);
+                    const curSub = (p && p.category === val)
+                        ? (val === 'pc' ? normalizePcSubCategory(p.subCategory) : normalizeGamepassSubCategory(p.subCategory))
+                        : (val === 'pc' ? 'pc_games' : 'gp_new');
+                    subEl.innerHTML = list.map(s => `<option value="${s.id}" ${s.id === curSub ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('');
+                    wrapEl.classList.remove('hidden');
+                } else {
+                    wrapEl.classList.add('hidden');
                 }
+            }
+
+            function applyCategoryChangeToProduct(p, newCatId, newSubCatId) {
+                const normCatId = normalizeCategoryId(newCatId);
+                if (!p) return false;
+                const targetSub = normCatId === 'pc'
+                    ? normalizePcSubCategory(newSubCatId)
+                    : (normCatId === 'gamepass' ? normalizeGamepassSubCategory(newSubCatId) : '');
+                const catChanged = p.category !== normCatId;
+                const subChanged = (p.subCategory || '') !== targetSub;
+                if (!catChanged && !subChanged) return false;
+
+                if (catChanged) {
+                    const oldCat = getCategoryById(p.category);
+                    const newCat = getCategoryById(normCatId);
+                    p.category = newCat.id;
+                    p.themeGradient = newCat.fallbackGradient;
+                    p.accentHex = newCat.accentHex;
+                    p.artTag = newCat.id === 'owned_accounts' ? 'OWNED ACCOUNT'
+                        : newCat.id === 'pc' ? 'PC GAMING'
+                        : newCat.id === 'playstation' ? 'PLAYSTATION'
+                        : newCat.channel === 'telegram' ? 'طريقة تشغيل'
+                        : 'XBOX SERIES X|S';
+                    if (oldCat.channel !== newCat.channel) {
+                        p.deliveryType = newCat.channel === 'telegram'
+                            ? 'تسليم عبر تليكرام @Satans04'
+                            : 'تسليم فوري عبر واتساب المتجر';
+                    }
+                }
+                p.subCategory = targetSub;
                 return true;
             }
 
             async function quickMoveProductCategory(productId) {
                 const p = products.find(item => item.id === productId);
                 const catEl = document.getElementById('quick-cat-' + productId);
+                const subEl = document.getElementById('quick-subcat-' + productId);
                 if (!p || !catEl) return;
                 const newCatId = normalizeCategoryId(catEl.value);
-                if (newCatId === p.category) {
+                const newSubId = (newCatId === 'pc' || newCatId === 'gamepass') && subEl ? subEl.value : '';
+                const changed = applyCategoryChangeToProduct(p, newCatId, newSubId);
+                if (!changed) {
                     showToast('المنتج موجود بالفعل في هذا القسم');
                     return;
                 }
-                applyCategoryChangeToProduct(p, newCatId);
-                const newCat = getCategoryById(newCatId);
                 await saveProducts();
                 refreshAllUI();
-                showToast(`تم نقل "${p.title}" إلى ${newCat.name} ✓`);
+                showToast(`تم نقل "${p.title}" إلى ${getProductCategoryDisplayLabel(p)} ✓`);
             }
 
             async function saveSingleQuickPrice(productId) {
@@ -8673,6 +8715,7 @@
                 const priceEl = document.getElementById('quick-price-' + productId);
                 const oldEl = document.getElementById('quick-old-' + productId);
                 const catEl = document.getElementById('quick-cat-' + productId);
+                const subEl = document.getElementById('quick-subcat-' + productId);
                 if (!p || !priceEl) return;
 
                 const np = parseCleanNumericInput(priceEl.value);
@@ -8686,9 +8729,10 @@
                 p.oldPrice = (!isNaN(parsedOld) && parsedOld > 0) ? parsedOld : null;
 
                 let movedCatName = '';
-                if (catEl && catEl.value && catEl.value !== p.category) {
-                    if (applyCategoryChangeToProduct(p, catEl.value)) {
-                        movedCatName = getCategoryById(p.category).name;
+                if (catEl && catEl.value) {
+                    const newSubId = (catEl.value === 'pc' || catEl.value === 'gamepass') && subEl ? subEl.value : '';
+                    if (applyCategoryChangeToProduct(p, catEl.value, newSubId)) {
+                        movedCatName = getProductCategoryDisplayLabel(p);
                     }
                 }
 
@@ -8708,6 +8752,7 @@
                     const priceEl = document.getElementById('quick-price-' + pid);
                     const oldEl = document.getElementById('quick-old-' + pid);
                     const catEl = document.getElementById('quick-cat-' + pid);
+                    const subEl = document.getElementById('quick-subcat-' + pid);
                     if (!p || !priceEl) return;
                     const np = parseCleanNumericInput(priceEl.value);
                     const parsedOld = (oldEl && oldEl.value.trim() !== '') ? parseCleanNumericInput(oldEl.value) : NaN;
@@ -8718,8 +8763,9 @@
                         p.oldPrice = ov;
                         rowChanged = true;
                     }
-                    if (catEl && catEl.value && catEl.value !== p.category) {
-                        if (applyCategoryChangeToProduct(p, catEl.value)) {
+                    if (catEl && catEl.value) {
+                        const newSubId = (catEl.value === 'pc' || catEl.value === 'gamepass') && subEl ? subEl.value : '';
+                        if (applyCategoryChangeToProduct(p, catEl.value, newSubId)) {
                             rowChanged = true;
                         }
                     }
@@ -9157,6 +9203,7 @@
                 selectPcSubCategory,
                 selectGamepassSubCategory,
                 toggleFormPcSubcategoryField,
+                updateQuickSubCategoryUI,
                 setProductSort,
                 setProductViewMode,
                 openProductDetails,
