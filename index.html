@@ -626,6 +626,9 @@
                 <!-- تبويبات التنقل الواضحة -->
                 <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
 
+                <!-- الأقسام الفرعية لقسم PC (تظهر عند اختيار قسم PC) -->
+                <div id="pc-subcategories-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-4 px-4"></div>
+
                 <!-- شريط تنبيه قناة المراسلة للقسم المحدد -->
                 <div id="category-channel-banner" class="hidden rounded-2xl border px-3.5 py-2.5 text-xs font-bold flex items-center justify-between gap-2"></div>
 
@@ -1656,7 +1659,7 @@
 
                             <div>
                                 <label for="form-category" class="block text-xs font-extrabold text-gold-light mb-1">📂 القسم الحالي / تغيير ونقل إلى قسم آخر *</label>
-                                <select id="form-category" required class="w-full rounded-2xl bg-surface border border-slate-700 py-3 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
+                                <select id="form-category" required onchange="toggleFormPcSubcategoryField()" class="w-full rounded-2xl bg-surface border border-slate-700 py-3 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
                                     <option value="buy">قسم شراء — (واتساب فقط)</option>
                                     <option value="shared_method">مشترك طريقة تشغيل — (تليكرام @Satans04 فقط)</option>
                                     <option value="shared_two">قسم مشترك شخصين — (واتساب فقط)</option>
@@ -1665,6 +1668,24 @@
                                     <option value="misc_subs">اشتراكات متنوعة — (واتساب 07717164455 فقط)</option>
                                     <option value="pc">قسم PC — (واتساب 07717164455 فقط)</option>
                                     <option value="playstation">قسم PlayStation — (واتساب 07717164455 فقط)</option>
+                                </select>
+                            </div>
+
+                            <div id="form-pc-subcategory-wrap" class="hidden">
+                                <label for="form-pc-subcategory" class="block text-xs font-extrabold text-amber-300 mb-1">🖥️ القسم الفرعي داخل PC *</label>
+                                <select id="form-pc-subcategory" class="w-full rounded-2xl bg-surface border border-amber-500/50 py-3 px-3 text-xs font-bold text-white focus:border-amber-400 focus:outline-none">
+                                    <option value="pc_games">🎮 قسم ألعاب</option>
+                                    <option value="pc_gp_new">✨ قسم كيم باس حساب جديد</option>
+                                    <option value="pc_gp_renew">🔄 قسم كيم باس تجديد</option>
+                                </select>
+                            </div>
+
+                            <div id="form-gp-subcategory-wrap" class="hidden">
+                                <label for="form-gp-subcategory" class="block text-xs font-extrabold text-xbox-neon mb-1">⚡ القسم الفرعي داخل كيم باس التمت *</label>
+                                <select id="form-gp-subcategory" class="w-full rounded-2xl bg-surface border border-xbox-neon/50 py-3 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
+                                    <option value="gp_games">🎮 قسم ألعاب</option>
+                                    <option value="gp_new">✨ قسم كيم باس حساب جديد</option>
+                                    <option value="gp_renew">🔄 قسم كيم باس تجديد</option>
                                 </select>
                             </div>
 
@@ -2646,6 +2667,18 @@
                 }
             ];
 
+            const PC_SUBCATEGORIES = [
+                { id: 'pc_games', name: 'قسم ألعاب', icon: '🎮' },
+                { id: 'pc_gp_new', name: 'قسم كيم باس حساب جديد', icon: '✨' },
+                { id: 'pc_gp_renew', name: 'قسم كيم باس تجديد', icon: '🔄' }
+            ];
+
+            const GAMEPASS_SUBCATEGORIES = [
+                { id: 'gp_games', name: 'قسم ألعاب', icon: '🎮' },
+                { id: 'gp_new', name: 'قسم كيم باس حساب جديد', icon: '✨' },
+                { id: 'gp_renew', name: 'قسم كيم باس تجديد', icon: '🔄' }
+            ];
+
             const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
             /**
@@ -2910,6 +2943,8 @@
             let activeProfileTab = 'overview';
 
             let activeCategory = 'all';
+            let activePcSubCategory = 'all';
+            let activeGamepassSubCategory = 'all';
             let productSort = 'default'; // 'default' | 'price_asc' | 'price_desc'
             let productViewMode = 'large'; // 'large' | 'small'
             let activeOrderFilter = 'all';
@@ -3554,11 +3589,45 @@
                 return getCategoryById(product && product.category).channel === 'telegram' ? 'telegram' : 'whatsapp';
             }
 
+            function normalizePcSubCategory(subId) {
+                return PC_SUBCATEGORIES.some(s => s.id === subId) ? subId : 'pc_games';
+            }
+
+            function getPcSubCategoryById(subId) {
+                const norm = normalizePcSubCategory(subId);
+                return PC_SUBCATEGORIES.find(s => s.id === norm) || PC_SUBCATEGORIES[0];
+            }
+
+            function normalizeGamepassSubCategory(subId) {
+                return GAMEPASS_SUBCATEGORIES.some(s => s.id === subId) ? subId : 'gp_new';
+            }
+
+            function getGamepassSubCategoryById(subId) {
+                const norm = normalizeGamepassSubCategory(subId);
+                return GAMEPASS_SUBCATEGORIES.find(s => s.id === norm) || GAMEPASS_SUBCATEGORIES[1];
+            }
+
+            function getProductCategoryDisplayLabel(product, cat) {
+                const c = cat || getCategoryById(product && product.category);
+                if (c.id === 'pc') {
+                    const sub = getPcSubCategoryById(product && product.subCategory);
+                    return `${c.name} • ${sub.name}`;
+                }
+                if (c.id === 'gamepass') {
+                    const sub = getGamepassSubCategoryById(product && product.subCategory);
+                    return `${c.name} • ${sub.name}`;
+                }
+                return c.name;
+            }
+
             function normalizeProduct(p) {
                 const cat = getCategoryById(p.category);
                 return {
                     id: p.id || ('prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
                     category: cat.id,
+                    subCategory: cat.id === 'pc'
+                        ? normalizePcSubCategory(p.subCategory)
+                        : (cat.id === 'gamepass' ? normalizeGamepassSubCategory(p.subCategory) : ''),
                     title: String(p.title || '').trim(),
                     price: Number(p.price) || 0,
                     oldPrice: (p.oldPrice !== null && p.oldPrice !== '' && !isNaN(Number(p.oldPrice)) && Number(p.oldPrice) > 0) ? Number(p.oldPrice) : null,
@@ -5565,6 +5634,7 @@
                 updateCustomerAccountUI();
                 syncContactAndPaymentDisplays();
                 renderCategoryPills();
+                renderPcSubCategoriesBar();
                 renderCategoryBanner();
                 renderProductsGrid();
                 updateCartBadges();
@@ -5577,8 +5647,11 @@
 
             function resetToStoreHome() {
                 activeCategory = 'all';
+                activePcSubCategory = 'all';
+                activeGamepassSubCategory = 'all';
                 clearStoreSearch();
                 renderCategoryPills();
+                renderPcSubCategoriesBar();
                 renderCategoryBanner();
                 renderProductsGrid();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5627,10 +5700,89 @@
                 if (nextCat !== 'all' && activeCategory === 'all') {
                     pushBackState('cat_' + nextCat);
                 }
+                if (nextCat !== 'pc') {
+                    activePcSubCategory = 'all';
+                }
+                if (nextCat !== 'gamepass') {
+                    activeGamepassSubCategory = 'all';
+                }
                 activeCategory = nextCat;
                 renderCategoryPills();
+                renderPcSubCategoriesBar();
                 renderCategoryBanner();
                 renderProductsGrid();
+            }
+
+            function selectPcSubCategory(subId) {
+                activePcSubCategory = subId || 'all';
+                renderPcSubCategoriesBar();
+                renderProductsGrid();
+            }
+
+            function selectGamepassSubCategory(subId) {
+                activeGamepassSubCategory = subId || 'all';
+                renderPcSubCategoriesBar();
+                renderProductsGrid();
+            }
+
+            function renderPcSubCategoriesBar() {
+                const bar = document.getElementById('pc-subcategories-bar');
+                if (!bar) return;
+
+                if (activeCategory === 'pc') {
+                    const pcProducts = products.filter(p => p.category === 'pc');
+                    const subPills = [{ id: 'all', name: 'الكل في PC', icon: '🖥️' }].concat(PC_SUBCATEGORIES);
+                    bar.classList.remove('hidden');
+                    bar.innerHTML = subPills.map(sp => {
+                        const isActive = activePcSubCategory === sp.id;
+                        const count = sp.id === 'all'
+                            ? pcProducts.length
+                            : pcProducts.filter(p => normalizePcSubCategory(p.subCategory) === sp.id).length;
+                        const style = isActive
+                            ? 'bg-amber-400 text-obsidian border-amber-300 font-black shadow-gold'
+                            : 'bg-obsidian text-amber-200 border-amber-500/40 font-bold hover:border-amber-400';
+                        const countStyle = isActive
+                            ? 'bg-obsidian/20 text-obsidian'
+                            : 'bg-amber-500/15 text-amber-300';
+                        return `
+                            <button type="button" onclick="selectPcSubCategory('${sp.id}')" class="shrink-0 rounded-xl border px-3 py-1.5 text-[11px] transition-all active:scale-95 flex items-center gap-1.5 ${style}">
+                                <span>${sp.icon}</span>
+                                <span>${sp.name}</span>
+                                <span class="rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
+                            </button>
+                        `;
+                    }).join('');
+                    return;
+                }
+
+                if (activeCategory === 'gamepass') {
+                    const gpProducts = products.filter(p => p.category === 'gamepass');
+                    const subPills = [{ id: 'all', name: 'الكل في كيم باس', icon: '⚡' }].concat(GAMEPASS_SUBCATEGORIES);
+                    bar.classList.remove('hidden');
+                    bar.innerHTML = subPills.map(sp => {
+                        const isActive = activeGamepassSubCategory === sp.id;
+                        const count = sp.id === 'all'
+                            ? gpProducts.length
+                            : gpProducts.filter(p => normalizeGamepassSubCategory(p.subCategory) === sp.id).length;
+                        const style = isActive
+                            ? 'bg-xbox-neon text-obsidian border-xbox-neon font-black shadow-xbox'
+                            : 'bg-obsidian text-xbox-neon border-xbox-neon/40 font-bold hover:border-xbox-neon';
+                        const countStyle = isActive
+                            ? 'bg-obsidian/20 text-obsidian'
+                            : 'bg-xbox-neon/15 text-xbox-neon';
+                        return `
+                            <button type="button" onclick="selectGamepassSubCategory('${sp.id}')" class="shrink-0 rounded-xl border px-3 py-1.5 text-[11px] transition-all active:scale-95 flex items-center gap-1.5 ${style}">
+                                <span>${sp.icon}</span>
+                                <span>${sp.name}</span>
+                                <span class="rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
+                            </button>
+                        `;
+                    }).join('');
+                    return;
+                }
+
+                bar.classList.add('hidden');
+                bar.innerHTML = '';
             }
 
             function renderCategoryPills() {
@@ -5689,35 +5841,8 @@
             function renderCategoryBanner() {
                 const banner = document.getElementById('category-channel-banner');
                 if (!banner) return;
-                if (activeCategory === 'all') {
-                    banner.classList.add('hidden');
-                    return;
-                }
-                const cat = getCategoryById(activeCategory);
-                banner.classList.remove('hidden');
-
-                if (cat.channel === 'telegram') {
-                    const tg = '@' + cleanTelegramUser(storeSettings.telegramUsername);
-                    const mWa = formatWhatsAppDisplay(storeSettings.sharedMethodWhatsapp || DEFAULT_SETTINGS.sharedMethodWhatsapp);
-                    banner.className = 'rounded-2xl bg-telegram/15 border border-telegram/45 px-3.5 py-2.5 text-xs font-bold text-telegram-light flex items-center gap-2';
-                    banner.innerHTML = `<span>✈️ قسم مشترك طريقة تشغيل: يُرسل الطلب حصراً عبر تليكرام (<span dir="ltr">${escapeHTML(tg)}</span>) أو واتساب (<span dir="ltr">${escapeHTML(mWa)}</span>)</span>`;
-                } else if (cat.id === 'owned_accounts') {
-                    const wa = formatWhatsAppDisplay(storeSettings.whatsappNumber);
-                    banner.className = 'rounded-2xl bg-gold/15 border border-gold/45 px-3.5 py-2.5 text-xs font-bold text-gold-light flex items-center gap-2';
-                    banner.innerHTML = `<span>👑 قسم حسابات مملوكة: ملكية كاملة وضمان المتجر • يُرسل الطلب والوصل إلى واتساب (<span dir="ltr">${escapeHTML(wa)}</span>)</span>`;
-                } else if (cat.id === 'pc') {
-                    const wa = formatWhatsAppDisplay(storeSettings.whatsappNumber);
-                    banner.className = 'rounded-2xl bg-amber-500/15 border border-amber-400/45 px-3.5 py-2.5 text-xs font-bold text-amber-300 flex items-center justify-between gap-2';
-                    banner.innerHTML = `<span>🖥️ قسم PC: الشراء والمراسلة حصراً عبر واتساب (<span dir="ltr">${escapeHTML(wa)}</span>)</span><button type="button" onclick="openDirectWhatsApp()" class="shrink-0 rounded-xl bg-amber-400 text-obsidian font-black text-[10px] px-2.5 py-1.5 active:scale-95">مراسلة ↗</button>`;
-                } else if (cat.id === 'playstation') {
-                    const wa = formatWhatsAppDisplay(storeSettings.whatsappNumber);
-                    banner.className = 'rounded-2xl bg-blue-500/15 border border-blue-400/45 px-3.5 py-2.5 text-xs font-bold text-blue-300 flex items-center justify-between gap-2';
-                    banner.innerHTML = `<span>🎮 قسم PlayStation: الشراء والمراسلة حصراً عبر واتساب (<span dir="ltr">${escapeHTML(wa)}</span>)</span><button type="button" onclick="openDirectWhatsApp()" class="shrink-0 rounded-xl bg-blue-500 text-white font-black text-[10px] px-2.5 py-1.5 active:scale-95">مراسلة ↗</button>`;
-                } else {
-                    const wa = formatWhatsAppDisplay(storeSettings.whatsappNumber);
-                    banner.className = 'rounded-2xl bg-xbox-neon/10 border border-xbox-neon/35 px-3.5 py-2.5 text-xs font-bold text-xbox-neon flex items-center gap-2';
-                    banner.innerHTML = `<span>💬 يُرسل الطلب مع وصل التحويل حصراً إلى واتساب (<span dir="ltr">${escapeHTML(wa)}</span>)</span>`;
-                }
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
             }
 
             /**
@@ -5811,7 +5936,7 @@
                             ${buildCoverFallbackHTML(product, cat, !hasImg, 'card')}
                             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface via-surface/40 to-transparent"></div>
 
-                            <span class="absolute top-3 right-3 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold bg-obsidian/85 ${cat.badgeClass}">${cat.icon} ${cat.name}</span>
+                            <span class="absolute top-3 right-3 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold bg-obsidian/85 ${cat.badgeClass}">${cat.icon} ${getProductCategoryDisplayLabel(product, cat)}</span>
 
                             <div class="absolute top-3 left-3 flex items-center gap-1.5">
                                 ${hasDiscount && discountPct >= 5 ? `<span class="rounded-full bg-rose-600 text-white px-2 py-0.5 text-[10px] font-black shadow-lg">-${discountPct}%</span>` : ''}
@@ -5922,7 +6047,7 @@
                             ${buildCoverFallbackHTML(product, cat, !hasImg, 'sm')}
                             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface via-surface/35 to-transparent"></div>
 
-                            <span class="absolute top-2 right-2 rounded-full border px-1.5 py-0.5 text-[9px] font-extrabold bg-obsidian/85 ${cat.badgeClass}">${cat.icon}</span>
+                            <span class="absolute top-2 right-2 rounded-full border px-1.5 py-0.5 text-[9px] font-extrabold bg-obsidian/85 ${cat.badgeClass}">${cat.id === 'pc' ? getPcSubCategoryById(product.subCategory).icon + ' ' + getPcSubCategoryById(product.subCategory).name : (cat.id === 'gamepass' ? getGamepassSubCategoryById(product.subCategory).icon + ' ' + getGamepassSubCategoryById(product.subCategory).name : cat.icon)}</span>
 
                             ${hasDiscount && discountPct >= 5
                                 ? `<span class="absolute top-2 left-2 rounded-full bg-rose-600 text-white px-1.5 py-0.5 text-[9px] font-black shadow">-${discountPct}%</span>`
@@ -6071,13 +6196,18 @@
 
                 const filtered = products.filter(p => {
                     const matchCat = activeCategory === 'all' || p.category === activeCategory;
-                    const catName = getCategoryById(p.category).name;
+                    const matchSubCat = (activeCategory === 'pc' && activePcSubCategory !== 'all')
+                        ? normalizePcSubCategory(p.subCategory) === activePcSubCategory
+                        : (activeCategory === 'gamepass' && activeGamepassSubCategory !== 'all')
+                            ? normalizeGamepassSubCategory(p.subCategory) === activeGamepassSubCategory
+                            : true;
+                    const catName = getProductCategoryDisplayLabel(p);
                     const matchSearch = !searchQuery ||
                         p.title.toLowerCase().includes(searchQuery) ||
                         p.description.toLowerCase().includes(searchQuery) ||
                         p.platform.toLowerCase().includes(searchQuery) ||
                         catName.toLowerCase().includes(searchQuery);
-                    return matchCat && matchSearch;
+                    return matchCat && matchSubCat && matchSearch;
                 });
 
                 const salesStats = getProductSalesStats();
@@ -6152,7 +6282,7 @@
                         </button>
 
                         <span class="absolute top-3 right-3 rounded-full border px-3 py-1 text-[11px] font-black bg-obsidian/85 ${cat.badgeClass}">
-                            ${cat.icon} ${cat.name}
+                            ${cat.icon} ${getProductCategoryDisplayLabel(product, cat)}
                         </span>
                     </div>
 
@@ -6552,7 +6682,7 @@
                         <div class="rounded-2xl bg-obsidian border ${isTg ? 'border-telegram/35' : 'border-slate-800'} p-3 flex items-center justify-between gap-2.5">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${cat.name}</span>
+                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(p, cat)}</span>
                                     <span class="text-[9px] font-black ${isTg ? 'text-telegram-light' : 'text-xbox-neon'}">${isTg ? 'تليكرام @Satans04' : 'واتساب'}</span>
                                 </div>
                                 <h4 class="text-xs font-black text-white truncate">${escapeHTML(product.title)}</h4>
@@ -8391,12 +8521,21 @@
                 renderAdminPricesList();
             }
 
+            function toggleFormPcSubcategoryField() {
+                const catVal = document.getElementById('form-category')?.value;
+                const pcWrap = document.getElementById('form-pc-subcategory-wrap');
+                if (pcWrap) pcWrap.classList.toggle('hidden', catVal !== 'pc');
+                const gpWrap = document.getElementById('form-gp-subcategory-wrap');
+                if (gpWrap) gpWrap.classList.toggle('hidden', catVal !== 'gamepass');
+            }
+
             function openProductEditorForCategory(catId) {
                 openProductEditorFor(null);
                 const catSelect = document.getElementById('form-category');
                 if (catSelect && catId && catId !== 'all') {
                     catSelect.value = catId;
                 }
+                toggleFormPcSubcategoryField();
             }
 
             function syncAdminPriceCategorySelect() {
@@ -8620,6 +8759,11 @@
                     document.getElementById('form-product-id').value = p.id;
                     document.getElementById('form-title').value = p.title;
                     document.getElementById('form-category').value = p.category;
+                    const subSel = document.getElementById('form-pc-subcategory');
+                    if (subSel) subSel.value = normalizePcSubCategory(p.subCategory);
+                    const gpSubSel = document.getElementById('form-gp-subcategory');
+                    if (gpSubSel) gpSubSel.value = normalizeGamepassSubCategory(p.subCategory);
+                    toggleFormPcSubcategoryField();
                     document.getElementById('form-price').value = p.price;
                     document.getElementById('form-old-price').value = p.oldPrice ?? '';
                     document.getElementById('form-badge').value = p.badge || '';
@@ -8635,6 +8779,11 @@
                     document.getElementById('form-product-id').value = '';
                     document.getElementById('form-title').value = '';
                     document.getElementById('form-category').value = activeCategory !== 'all' ? activeCategory : 'buy';
+                    const subSelNew = document.getElementById('form-pc-subcategory');
+                    if (subSelNew) subSelNew.value = (activeCategory === 'pc' && activePcSubCategory !== 'all') ? activePcSubCategory : 'pc_games';
+                    const gpSubSelNew = document.getElementById('form-gp-subcategory');
+                    if (gpSubSelNew) gpSubSelNew.value = (activeCategory === 'gamepass' && activeGamepassSubCategory !== 'all') ? activeGamepassSubCategory : 'gp_new';
+                    toggleFormPcSubcategoryField();
                     document.getElementById('form-price').value = '';
                     document.getElementById('form-old-price').value = '';
                     document.getElementById('form-badge').value = 'جديد';
@@ -8772,9 +8921,16 @@
                     ? (cat.channel === 'telegram' ? 'تسليم عبر تليكرام @Satans04' : 'تسليم فوري عبر واتساب المتجر')
                     : (deliveryType || (cat.channel === 'telegram' ? 'تسليم عبر تليكرام @Satans04' : 'تسليم فوري عبر واتساب'));
 
+                const pcSubVal = cat.id === 'pc'
+                    ? normalizePcSubCategory(document.getElementById('form-pc-subcategory')?.value)
+                    : (cat.id === 'gamepass'
+                        ? normalizeGamepassSubCategory(document.getElementById('form-gp-subcategory')?.value)
+                        : '');
+
                 const updatedObj = normalizeProduct({
                     id: existingId || undefined,
                     category: cat.id,
+                    subCategory: pcSubVal,
                     title,
                     price,
                     oldPrice,
@@ -8998,6 +9154,9 @@
                 handleStoreSearch,
                 clearStoreSearch,
                 selectCategory,
+                selectPcSubCategory,
+                selectGamepassSubCategory,
+                toggleFormPcSubcategoryField,
                 setProductSort,
                 setProductViewMode,
                 openProductDetails,
