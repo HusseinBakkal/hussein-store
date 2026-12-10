@@ -6686,8 +6686,13 @@
                     const cat = getCategoryById(product.category);
                     const isTg = cat.channel === 'telegram';
                     const sub = product.price * quantity;
+                    const hasThumbImg = Boolean(product.imageUrl);
                     return `
                         <div class="rounded-2xl bg-obsidian border ${isTg ? 'border-telegram/35' : 'border-slate-800'} p-3 flex items-center justify-between gap-2.5">
+                            <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br ${product.themeGradient || cat.fallbackGradient} border border-slate-700/80 flex items-center justify-center relative">
+                                ${hasThumbImg ? `<img src="${escapeHTML(product.imageUrl)}" alt="${escapeHTML(product.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover">` : ''}
+                                <span style="display:${hasThumbImg ? 'none' : 'flex'};" class="h-full w-full items-center justify-center text-lg">${cat.icon}</span>
+                            </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
                                     <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(product, cat)}</span>
