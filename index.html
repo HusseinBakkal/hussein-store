@@ -626,8 +626,8 @@
                 <!-- تبويبات التنقل الواضحة -->
                 <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
 
-                <!-- الأقسام الفرعية لقسم PC (تظهر عند اختيار قسم PC) -->
-                <div id="pc-subcategories-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-4 px-4"></div>
+                <!-- الأقسام الفرعية لقسم PC وقسم كيم باس التمت -->
+                <div id="pc-subcategories-bar" class="hidden grid grid-cols-2 gap-1.5"></div>
 
                 <!-- شريط تنبيه قناة المراسلة للقسم المحدد -->
                 <div id="category-channel-banner" class="hidden rounded-2xl border px-3.5 py-2.5 text-xs font-bold flex items-center justify-between gap-2"></div>
@@ -1674,18 +1674,20 @@
                             <div id="form-pc-subcategory-wrap" class="hidden">
                                 <label for="form-pc-subcategory" class="block text-xs font-extrabold text-amber-300 mb-1">🖥️ القسم الفرعي داخل PC *</label>
                                 <select id="form-pc-subcategory" class="w-full rounded-2xl bg-surface border border-amber-500/50 py-3 px-3 text-xs font-bold text-white focus:border-amber-400 focus:outline-none">
-                                    <option value="pc_games">🎮 قسم ألعاب</option>
-                                    <option value="pc_gp_new">✨ قسم كيم باس حساب جديد</option>
-                                    <option value="pc_gp_renew">🔄 قسم كيم باس تجديد</option>
+                                    <option value="pc_games">🎮 ألعاب</option>
+                                    <option value="pc_gp_new">✨ كيم باس حساب جديد</option>
+                                    <option value="pc_gp_renew">🔄 كيم باس تجديد</option>
                                 </select>
                             </div>
 
                             <div id="form-gp-subcategory-wrap" class="hidden">
                                 <label for="form-gp-subcategory" class="block text-xs font-extrabold text-xbox-neon mb-1">⚡ القسم الفرعي داخل كيم باس التمت *</label>
                                 <select id="form-gp-subcategory" class="w-full rounded-2xl bg-surface border border-xbox-neon/50 py-3 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
-                                    <option value="gp_games">🎮 قسم ألعاب</option>
-                                    <option value="gp_new">✨ قسم كيم باس حساب جديد</option>
-                                    <option value="gp_renew">🔄 قسم كيم باس تجديد</option>
+                                    <option value="gp_games">🎮 ألعاب</option>
+                                    <option value="gp_new">✨ كيم باس حساب جديد</option>
+                                    <option value="gp_renew">🔄 كيم باس تجديد</option>
+                                    <option value="gp_essential">🟢 كيم باس Essential</option>
+                                    <option value="gp_premium">💎 كيم باس Premium</option>
                                 </select>
                             </div>
 
@@ -2668,15 +2670,17 @@
             ];
 
             const PC_SUBCATEGORIES = [
-                { id: 'pc_games', name: 'قسم ألعاب', icon: '🎮' },
-                { id: 'pc_gp_new', name: 'قسم كيم باس حساب جديد', icon: '✨' },
-                { id: 'pc_gp_renew', name: 'قسم كيم باس تجديد', icon: '🔄' }
+                { id: 'pc_games', name: 'ألعاب', icon: '🎮' },
+                { id: 'pc_gp_new', name: 'كيم باس حساب جديد', icon: '✨' },
+                { id: 'pc_gp_renew', name: 'كيم باس تجديد', icon: '🔄' }
             ];
 
             const GAMEPASS_SUBCATEGORIES = [
-                { id: 'gp_games', name: 'قسم ألعاب', icon: '🎮' },
-                { id: 'gp_new', name: 'قسم كيم باس حساب جديد', icon: '✨' },
-                { id: 'gp_renew', name: 'قسم كيم باس تجديد', icon: '🔄' }
+                { id: 'gp_games', name: 'ألعاب', icon: '🎮' },
+                { id: 'gp_new', name: 'كيم باس حساب جديد', icon: '✨' },
+                { id: 'gp_renew', name: 'كيم باس تجديد', icon: '🔄' },
+                { id: 'gp_essential', name: 'كيم باس Essential', icon: '🟢' },
+                { id: 'gp_premium', name: 'كيم باس Premium', icon: '💎' }
             ];
 
             const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -5745,10 +5749,12 @@
                             ? 'bg-obsidian/20 text-obsidian'
                             : 'bg-amber-500/15 text-amber-300';
                         return `
-                            <button type="button" onclick="selectPcSubCategory('${sp.id}')" class="shrink-0 rounded-xl border px-3 py-1.5 text-[11px] transition-all active:scale-95 flex items-center gap-1.5 ${style}">
-                                <span>${sp.icon}</span>
-                                <span>${sp.name}</span>
-                                <span class="rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
+                            <button type="button" onclick="selectPcSubCategory('${sp.id}')" class="w-full rounded-xl border px-2.5 py-2 text-[11px] transition-all active:scale-95 flex items-center justify-between gap-1 ${style}">
+                                <span class="flex items-center gap-1 min-w-0">
+                                    <span class="shrink-0">${sp.icon}</span>
+                                    <span class="truncate">${sp.name}</span>
+                                </span>
+                                <span class="shrink-0 rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
                             </button>
                         `;
                     }).join('');
@@ -5771,10 +5777,12 @@
                             ? 'bg-obsidian/20 text-obsidian'
                             : 'bg-xbox-neon/15 text-xbox-neon';
                         return `
-                            <button type="button" onclick="selectGamepassSubCategory('${sp.id}')" class="shrink-0 rounded-xl border px-3 py-1.5 text-[11px] transition-all active:scale-95 flex items-center gap-1.5 ${style}">
-                                <span>${sp.icon}</span>
-                                <span>${sp.name}</span>
-                                <span class="rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
+                            <button type="button" onclick="selectGamepassSubCategory('${sp.id}')" class="w-full rounded-xl border px-2.5 py-2 text-[11px] transition-all active:scale-95 flex items-center justify-between gap-1 ${style}">
+                                <span class="flex items-center gap-1 min-w-0">
+                                    <span class="shrink-0">${sp.icon}</span>
+                                    <span class="truncate">${sp.name}</span>
+                                </span>
+                                <span class="shrink-0 rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
                             </button>
                         `;
                     }).join('');
@@ -6682,7 +6690,7 @@
                         <div class="rounded-2xl bg-obsidian border ${isTg ? 'border-telegram/35' : 'border-slate-800'} p-3 flex items-center justify-between gap-2.5">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(p, cat)}</span>
+                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(product, cat)}</span>
                                     <span class="text-[9px] font-black ${isTg ? 'text-telegram-light' : 'text-xbox-neon'}">${isTg ? 'تليكرام @Satans04' : 'واتساب'}</span>
                                 </div>
                                 <h4 class="text-xs font-black text-white truncate">${escapeHTML(product.title)}</h4>
@@ -8592,7 +8600,7 @@
                                     <span style="display:${hasImg ? 'none' : 'block'};" class="text-lg">${cat.icon}</span>
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(p, cat)}</span>
+                                    <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(product, cat)}</span>
                                     <h5 class="text-xs font-black text-white truncate mt-0.5">${escapeHTML(p.title)}</h5>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
