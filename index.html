@@ -391,8 +391,7 @@
             </div>
         </div>
 
-        <!-- منصات الألعاب: Xbox • 
-         • PC -->
+        <!-- منصات الألعاب: Xbox • PS5 • PC -->
         <div class="splash-platforms" style="display:flex; align-items:center; justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap;">
             <!-- Xbox -->
             <div style="display:flex; align-items:center; gap:6px; padding:7px 13px; border-radius:16px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.45); box-shadow:0 0 18px rgba(34,197,94,0.2);">
@@ -1417,14 +1416,18 @@
                     </button>
                 </div>
 
-                <form onsubmit="submitAdminPin(event)" class="space-y-3">
+                <form onsubmit="submitAdminPin(event)" autocomplete="off" class="space-y-3">
                     <div>
                         <label for="admin-pin-input" class="block text-xs font-bold text-slate-300 mb-1.5">1. رمز الإدارة (PIN):</label>
                         <input
                             id="admin-pin-input"
+                            name="store_pin_code"
                             type="password"
                             inputmode="numeric"
                             autocomplete="off"
+                            autocorrect="off"
+                            autocapitalize="none"
+                            spellcheck="false"
                             placeholder="••••"
                             class="w-full rounded-2xl bg-obsidian border border-slate-700 py-3.5 px-4 text-center text-xl font-black tracking-[0.5em] text-white placeholder-slate-600 focus:border-xbox-neon focus:outline-none"
                         >
@@ -1439,9 +1442,14 @@
                             <label for="admin-fb-email-input" class="block text-[10px] font-bold text-slate-400 mb-1">إيميل حساب المدير في Firebase:</label>
                             <input
                                 id="admin-fb-email-input"
-                                type="email"
+                                name="fb_mgr_addr"
+                                type="text"
+                                inputmode="email"
                                 dir="ltr"
-                                autocomplete="email"
+                                autocomplete="off"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
                                 placeholder="admin@gmail.com"
                                 class="w-full rounded-xl bg-surface border border-slate-700 py-2 px-3 text-xs font-bold text-white placeholder-slate-500 focus:border-xbox-neon focus:outline-none"
                             >
@@ -1450,9 +1458,13 @@
                             <label for="admin-fb-pass-input" class="block text-[10px] font-bold text-slate-400 mb-1">كلمة سر حساب المدير في Firebase:</label>
                             <input
                                 id="admin-fb-pass-input"
+                                name="fb_mgr_key"
                                 type="password"
                                 dir="ltr"
-                                autocomplete="current-password"
+                                autocomplete="new-password"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
                                 placeholder="••••••••"
                                 class="w-full rounded-xl bg-surface border border-slate-700 py-2 px-3 text-xs font-bold text-white placeholder-slate-500 focus:border-xbox-neon focus:outline-none"
                             >
