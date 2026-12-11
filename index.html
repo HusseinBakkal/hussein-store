@@ -2544,6 +2544,7 @@
 
             const STORAGE_KEYS = {
                 adminAuth: 'hussein_issa_xbox_admin_auth_v1',
+                adminUnlocked: 'hussein_issa_xbox_admin_unlocked_v1',
                 products: 'hussein_issa_xbox_products_v6',
                 settings: 'hussein_issa_xbox_settings_v6',
                 orders: 'hussein_issa_xbox_orders_v6',
@@ -3065,6 +3066,16 @@
                 } catch (e) {
                     isOwnerDevice = false;
                 }
+
+                try {
+                    const persistedUnlock = localStorage.getItem(STORAGE_KEYS.adminUnlocked) === '1';
+                    const hasAdminAuth = Boolean(getAdminAuthSession() && getAdminAuthSession().refreshToken);
+                    if (persistedUnlock && hasAdminAuth) {
+                        isAdminUnlocked = true;
+                        isAdminBtnRevealed = true;
+                        isOwnerDevice = true;
+                    }
+                } catch (e) {}
 
                 try {
                     const savedView = localStorage.getItem(STORAGE_KEYS.viewMode);
@@ -8207,7 +8218,11 @@
                     pinLockUntil = 0;
                     isAdminUnlocked = true;
                     isOwnerDevice = true;
-                    try { localStorage.setItem(STORAGE_KEYS.ownerDevice, '1'); } catch (ex) {}
+                    isAdminBtnRevealed = true;
+                    try {
+                        localStorage.setItem(STORAGE_KEYS.ownerDevice, '1');
+                        localStorage.setItem(STORAGE_KEYS.adminUnlocked, '1');
+                    } catch (ex) {}
                     closePinModal();
                     updateAdminModeUI();
                     await syncFromFirebase(true);
@@ -8225,7 +8240,10 @@
                 isOwnerDevice = false;
                 isAdminBtnRevealed = false;
                 isAdminUnlocked = false;
-                try { localStorage.removeItem(STORAGE_KEYS.ownerDevice); } catch (ex) {}
+                try {
+                    localStorage.removeItem(STORAGE_KEYS.ownerDevice);
+                    localStorage.removeItem(STORAGE_KEYS.adminUnlocked);
+                } catch (ex) {}
                 closeAdminDashboard();
                 updateAdminModeUI();
                 showToast('تم إخفاء زر الإدارة');
@@ -8234,6 +8252,7 @@
             function lockAdminMode() {
                 isAdminUnlocked = false;
                 isAdminBtnRevealed = false;
+                try { localStorage.removeItem(STORAGE_KEYS.adminUnlocked); } catch (ex) {}
                 closeAdminDashboard();
                 updateAdminModeUI();
                 showToast('تم قفل وإخفاء زر الإدارة');
