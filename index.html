@@ -484,8 +484,15 @@
                 </div>
             </button>
 
-            <!-- أزرار الهيدر: طرق الدفع + السلة + الإدارة -->
+            <!-- أزرار الهيدر: الإشعارات + طرق الدفع + الدعم + الإدارة -->
             <div class="flex items-center gap-1.5 shrink-0">
+                <!-- زر جرس الإشعارات للمنتجات الجديدة -->
+                <button id="header-notif-btn" onclick="handleHeaderNotifClick()" title="إشعارات المنتجات الجديدة" aria-label="الإشعارات" class="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-surface border border-xbox-neon/45 text-xbox-neon hover:bg-xbox-neon/15 active:scale-95 transition-all">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span id="header-notif-dot" class="hidden absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-rose-500 border-2 border-obsidian pulse-badge"></span>
+                </button>
                 <!-- زر طرق الدفع -->
                 <button onclick="openPaymentModal()" title="طرق الدفع وأرقام التحويل" class="flex h-10 items-center gap-1 rounded-2xl bg-surface border border-gold/40 px-2.5 text-[11px] font-black text-gold-light hover:bg-gold/15 active:scale-95 transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -547,6 +554,31 @@
                 <button onclick="openUpdateLink()" class="shrink-0 rounded-2xl bg-gradient-to-r from-gold to-gold-light text-obsidian font-black text-xs px-3.5 py-2.5 shadow-gold active:scale-95 transition-transform">
                     تحديث الآن
                 </button>
+            </div>
+
+            <!-- شريط إشعار توفر منتج جديد للزبائن -->
+            <div id="new-product-banner" class="hidden rounded-3xl bg-gradient-to-l from-xbox/25 via-surface to-surface border border-xbox-neon/65 p-3.5 shadow-xbox flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div id="new-product-banner-thumb" class="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-obsidian border border-xbox-neon/40 flex items-center justify-center text-lg">🆕</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-black text-xbox-neon flex items-center gap-1.5">
+                            <span class="inline-block h-2 w-2 rounded-full bg-xbox-neon animate-ping"></span>
+                            <span>🆕 منتج جديد متوفر الآن!</span>
+                        </div>
+                        <div id="new-product-banner-title" class="text-xs font-black text-white truncate mt-0.5"></div>
+                        <div id="new-product-banner-meta" class="text-[10px] font-bold text-gold-light truncate mt-0.5"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="new-product-banner-view-btn" onclick="openLatestNewProduct()" class="rounded-2xl bg-xbox-neon text-obsidian font-black text-[11px] px-3 py-2 shadow-xbox active:scale-95 transition-transform">
+                        عرض ↗
+                    </button>
+                    <button type="button" onclick="dismissNewProductBanner()" aria-label="إغلاق الإشعار" class="p-1.5 rounded-xl bg-obsidian/80 border border-slate-700 text-slate-400 hover:text-white active:scale-95">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <!-- بطاقة الترحيب وشريط البحث الفوري -->
@@ -2545,6 +2577,7 @@
             const STORAGE_KEYS = {
                 adminAuth: 'hussein_issa_xbox_admin_auth_v1',
                 adminUnlocked: 'hussein_issa_xbox_admin_unlocked_v1',
+                seenProductIds: 'hussein_issa_xbox_seen_product_ids_v1',
                 products: 'hussein_issa_xbox_products_v6',
                 settings: 'hussein_issa_xbox_settings_v6',
                 orders: 'hussein_issa_xbox_orders_v6',
@@ -3083,6 +3116,10 @@
                         productViewMode = savedView;
                     }
                 } catch (e) {}
+
+                if (getSeenProductIdsSet() === null && products.length > 0) {
+                    markAllCurrentProductsSeen();
+                }
             }
 
             function saveCurrentCustomer() {
@@ -3411,6 +3448,132 @@
                 }
             }
 
+
+            let latestArrivedProduct = null;
+
+            function getSeenProductIdsSet() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEYS.seenProductIds);
+                    const arr = raw ? JSON.parse(raw) : null;
+                    return Array.isArray(arr) ? new Set(arr) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function markAllCurrentProductsSeen() {
+                try {
+                    const ids = (products || []).map(p => p && p.id).filter(Boolean);
+                    localStorage.setItem(STORAGE_KEYS.seenProductIds, JSON.stringify(ids));
+                } catch (e) {}
+            }
+
+            function playNewProductChime() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.26);
+                } catch (e) {}
+            }
+
+            function triggerBrowserSystemNotification(prod) {
+                if (!prod || !('Notification' in window)) return;
+                if (Notification.permission !== 'granted') return;
+                try {
+                    const cat = getCategoryById(prod.category);
+                    const notif = new Notification('🆕 منتج جديد في متجر حسين عيسى', {
+                        body: `${prod.title} — ${formatPrice(prod.price)} (${cat.name})`,
+                        tag: 'new_prod_' + prod.id
+                    });
+                    notif.onclick = function () {
+                        try { window.focus(); } catch (e) {}
+                        if (typeof openProductDetails === 'function') openProductDetails(prod.id);
+                        notif.close();
+                    };
+                } catch (e) {}
+            }
+
+            function showNewProductArrivalBanner(prod, options) {
+                if (!prod) return;
+                latestArrivedProduct = prod;
+                const cat = getCategoryById(prod.category);
+                const banner = document.getElementById('new-product-banner');
+                const titleEl = document.getElementById('new-product-banner-title');
+                const metaEl = document.getElementById('new-product-banner-meta');
+                const thumbEl = document.getElementById('new-product-banner-thumb');
+                const dotEl = document.getElementById('header-notif-dot');
+
+                if (titleEl) titleEl.textContent = prod.title;
+                if (metaEl) metaEl.textContent = `${formatPrice(prod.price)} • ${getProductCategoryDisplayLabel(prod, cat)}`;
+                if (thumbEl) {
+                    if (prod.imageUrl) {
+                        thumbEl.innerHTML = `<img src="${escapeHTML(prod.imageUrl)}" alt="" class="h-full w-full object-cover">`;
+                    } else {
+                        thumbEl.innerHTML = `<span>${cat.icon}</span>`;
+                    }
+                }
+                if (banner) banner.classList.remove('hidden');
+                if (dotEl) dotEl.classList.remove('hidden');
+
+                if (!options || !options.silent) {
+                    playNewProductChime();
+                    showToast(`🆕 منتج جديد: ${prod.title} (${formatPrice(prod.price)})`);
+                    triggerBrowserSystemNotification(prod);
+                }
+            }
+
+            function dismissNewProductBanner() {
+                const banner = document.getElementById('new-product-banner');
+                const dotEl = document.getElementById('header-notif-dot');
+                if (banner) banner.classList.add('hidden');
+                if (dotEl) dotEl.classList.add('hidden');
+                markAllCurrentProductsSeen();
+            }
+
+            function openLatestNewProduct() {
+                const target = latestArrivedProduct;
+                dismissNewProductBanner();
+                if (target && target.id && typeof openProductDetails === 'function') {
+                    openProductDetails(target.id);
+                }
+            }
+
+            async function handleHeaderNotifClick() {
+                if (latestArrivedProduct) {
+                    const banner = document.getElementById('new-product-banner');
+                    if (banner && !banner.classList.contains('hidden')) {
+                        openLatestNewProduct();
+                        return;
+                    }
+                }
+                if ('Notification' in window) {
+                    if (Notification.permission === 'default') {
+                        try {
+                            const perm = await Notification.requestPermission();
+                            if (perm === 'granted') {
+                                showToast('تم تفعيل إشعارات المنتجات الجديدة بنجاح 🔔');
+                                return;
+                            }
+                        } catch (e) {}
+                    } else if (Notification.permission === 'granted') {
+                        showToast('إشعارات المنتجات الجديدة مفعّلة على جهازك 🔔');
+                        return;
+                    }
+                }
+                showToast('ستصلك إشعارات فورية هنا عند إضافة أي منتج جديد 🔔');
+            }
+
             async function syncFromFirebase(silent) {
                 try {
                     await flushSyncQueue();
@@ -3432,7 +3595,19 @@
                         if (fbProds) {
                             const arr = Array.isArray(fbProds) ? fbProds.filter(Boolean) : Object.values(fbProds).filter(Boolean);
                             if (arr.length > 0) {
-                                products = arr.map(normalizeProduct);
+                                const normalizedList = arr.map(normalizeProduct);
+                                const seenSet = getSeenProductIdsSet();
+                                if (seenSet === null) {
+                                    products = normalizedList;
+                                    markAllCurrentProductsSeen();
+                                } else {
+                                    const newlyAdded = normalizedList.filter(p => p && p.id && !seenSet.has(p.id));
+                                    products = normalizedList;
+                                    if (newlyAdded.length > 0) {
+                                        markAllCurrentProductsSeen();
+                                        showNewProductArrivalBanner(newlyAdded[0], { silent: false });
+                                    }
+                                }
                                 try { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products)); } catch (e) {}
                             }
                         } else if (products.length > 0 && adminToken) {
@@ -9041,12 +9216,23 @@
 
                 try {
                     const fbRes = await saveProducts();
+                    markAllCurrentProductsSeen();
                     activeAdminPriceCategory = category;
                     refreshAllUI();
+                    if (!existing) {
+                        fbPut('new_product_alert', {
+                            productId: updatedObj.id,
+                            title: updatedObj.title,
+                            price: updatedObj.price,
+                            category: updatedObj.category,
+                            createdAt: Date.now()
+                        });
+                        showNewProductArrivalBanner(updatedObj, { silent: false });
+                    }
                     if (fbRes && fbRes.ok) {
                         showToast(categoryChanged
                             ? `تم حفظ التعديلات ونقل المنتج إلى ${cat.name} ✓`
-                            : (existing ? 'تم حفظ تعديلات المنتج ورفعها أونلاين ✓' : 'تمت إضافة المنتج الجديد ورفعه أونلاين ✓'));
+                            : (existing ? 'تم حفظ تعديلات المنتج ورفعها أونلاين ✓' : '🔔 تمت إضافة المنتج الجديد وإرسال الإشعار أونلاين ✓'));
                     } else {
                         showToast(existing ? 'تم الحفظ محلياً (تحقق من اتصال الإنترنت أو دخول Firebase)' : 'تمت الإضافة محلياً (تأكد من ربط حساب المدير في Firebase)', 'error');
                     }
@@ -9243,6 +9429,9 @@
                 setProductSort,
                 setProductViewMode,
                 openProductDetails,
+                dismissNewProductBanner,
+                openLatestNewProduct,
+                handleHeaderNotifClick,
                 closeProductDetails,
                 editProductFromDetails,
                 addToCart,
