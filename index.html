@@ -656,7 +656,7 @@
                 </div>
 
                 <!-- تبويبات التنقل الواضحة -->
-                <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
+                <div id="category-pills" class="grid grid-cols-3 gap-2.5"></div>
 
                 <!-- الأقسام الفرعية لقسم PC وقسم كيم باس التمت -->
                 <div id="pc-subcategories-bar" class="hidden grid grid-cols-2 gap-1.5"></div>
@@ -669,10 +669,9 @@
                     <!-- خانة ترتيب السعر -->
                     <div class="flex-1 min-w-0">
                         <select id="product-sort-select" onchange="setProductSort(this.value)" aria-label="ترتيب المنتجات" class="w-full rounded-xl bg-obsidian border border-slate-700/90 py-2 px-2.5 text-[11px] font-extrabold text-slate-100 focus:border-xbox-neon focus:outline-none">
-                            <option value="default">الترتيب: الافتراضي</option>
-                            <option value="most_requested">🔥 الأكثر طلباً (حسب الشراء)</option>
-                            <option value="price_asc">السعر: من الأقل إلى الأعلى ↑</option>
+                            <option value="price_asc" selected>السعر: من الأقل إلى الأعلى ↑</option>
                             <option value="price_desc">السعر: من الأعلى إلى الأقل ↓</option>
+                            <option value="most_requested">🔥 الأكثر طلباً (حسب الشراء)</option>
                         </select>
                     </div>
 
@@ -2972,7 +2971,7 @@
             let activeCategory = 'all';
             let activePcSubCategory = 'all';
             let activeGamepassSubCategory = 'all';
-            let productSort = 'default'; // 'default' | 'price_asc' | 'price_desc'
+            let productSort = 'price_asc'; // 'price_asc' | 'price_desc' | 'most_requested'
             let productViewMode = 'large'; // 'large' | 'small'
             let activeOrderFilter = 'all';
             let activeAdminPriceCategory = 'all';
@@ -6012,10 +6011,10 @@
                     }
 
                     return `
-                        <button onclick="selectCategory('${pill.id}')" class="shrink-0 rounded-2xl border px-3.5 py-2 text-xs transition-all active:scale-95 flex items-center gap-1.5 ${style}">
-                            <span>${pill.icon}</span>
-                            <span>${pill.name}</span>
-                            <span class="rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
+                        <button onclick="selectCategory('${pill.id}')" class="relative rounded-2xl border p-2.5 min-h-[86px] transition-all active:scale-95 flex flex-col items-center justify-center text-center gap-1.5 shadow-sm ${style}">
+                            <span class="absolute top-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[9px] leading-none font-black ${countStyle}">${count}</span>
+                            <span class="text-2xl leading-none">${pill.icon}</span>
+                            <span class="text-[11px] leading-tight line-clamp-2">${pill.name}</span>
                         </button>
                     `;
                 }).join('');
@@ -6170,7 +6169,7 @@
             }
 
             function setProductSort(sortVal) {
-                productSort = (sortVal === 'price_asc' || sortVal === 'price_desc') ? sortVal : 'default';
+                productSort = (sortVal === 'price_asc' || sortVal === 'price_desc' || sortVal === 'most_requested') ? sortVal : 'price_asc';
                 renderProductsGrid();
             }
 
@@ -6398,10 +6397,10 @@
 
                 if (productSort === 'most_requested') {
                     filtered.sort((a, b) => getProductPurchaseCount(b, salesStats) - getProductPurchaseCount(a, salesStats));
-                } else if (productSort === 'price_asc') {
-                    filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
                 } else if (productSort === 'price_desc') {
                     filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+                } else {
+                    filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
                 }
 
                 if (countBadge) countBadge.textContent = filtered.length + ' منتج';
