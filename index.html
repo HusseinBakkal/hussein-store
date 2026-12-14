@@ -2541,6 +2541,24 @@
         </div>
 
         <!-- =================================================================== -->
+        <!-- إشعار عائم فوري لتغيّر السعر أو منتج جديد (يظهر دائماً أعلى الشاشة) -->
+        <div id="floating-price-alert" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[85] w-[94%] max-w-md transition-all duration-300">
+            <div class="rounded-3xl bg-gradient-to-l from-[#122b18] via-surface to-obsidian border-2 border-gold/80 p-3.5 shadow-2xl flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div id="floating-alert-icon" class="h-11 w-11 shrink-0 rounded-2xl bg-gold/20 border border-gold/50 flex items-center justify-center text-xl">🔥</div>
+                    <div class="min-w-0 flex-1">
+                        <div id="floating-alert-label" class="text-[11px] font-black text-gold-light truncate">🔥 تخفيض جديد على السعر!</div>
+                        <div id="floating-alert-title" class="text-xs font-black text-white truncate mt-0.5"></div>
+                        <div id="floating-alert-meta" class="text-[11px] font-bold text-xbox-neon truncate mt-0.5"></div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openLatestNewProduct(); hideFloatingPriceAlert();" class="rounded-xl bg-gold text-obsidian font-black text-[11px] px-3 py-2 active:scale-95">عرض</button>
+                    <button type="button" onclick="hideFloatingPriceAlert()" aria-label="إغلاق" class="p-1.5 rounded-xl bg-obsidian/80 border border-slate-700 text-slate-300 hover:text-white">✕</button>
+                </div>
+            </div>
+        </div>
+
         <!-- الإشعار المنبثق (Toast Notification) -->
         <!-- =================================================================== -->
         <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[80] opacity-0 -translate-y-3 transition-all duration-300 w-[92%] max-w-xs">
@@ -2577,6 +2595,7 @@
                 adminUnlocked: 'hussein_issa_xbox_admin_unlocked_v1',
                 seenProductIds: 'hussein_issa_xbox_seen_product_ids_v1',
                 seenProductPrices: 'hussein_issa_xbox_seen_product_prices_v1',
+                seenPriceAlertId: 'hussein_issa_xbox_seen_price_alert_id_v1',
                 products: 'hussein_issa_xbox_products_v6',
                 settings: 'hussein_issa_xbox_settings_v6',
                 orders: 'hussein_issa_xbox_orders_v6',
@@ -3605,6 +3624,89 @@
                 );
             }
 
+            let floatingAlertTimer = null;
+
+            function showFloatingPriceAlert(label, title, meta, iconText) {
+                const el = document.getElementById('floating-price-alert');
+                if (!el) return;
+                const lblEl = document.getElementById('floating-alert-label');
+                const tEl = document.getElementById('floating-alert-title');
+                const mEl = document.getElementById('floating-alert-meta');
+                const iEl = document.getElementById('floating-alert-icon');
+                if (lblEl) lblEl.textContent = label;
+                if (tEl) tEl.textContent = title;
+                if (mEl) mEl.textContent = meta;
+                if (iEl) iEl.textContent = iconText || '🔔';
+                el.classList.remove('hidden');
+                if (floatingAlertTimer) clearTimeout(floatingAlertTimer);
+                floatingAlertTimer = setTimeout(function () {
+                    el.classList.add('hidden');
+                }, 9000);
+            }
+
+            function hideFloatingPriceAlert() {
+                const el = document.getElementById('floating-price-alert');
+                if (el) el.classList.add('hidden');
+                if (floatingAlertTimer) clearTimeout(floatingAlertTimer);
+            }
+
+            function getSeenPriceAlertId() {
+                try { return localStorage.getItem(STORAGE_KEYS.seenPriceAlertId) || ''; } catch (e) { return ''; }
+            }
+
+            function setSeenPriceAlertId(alertId) {
+                try {
+                    if (alertId) localStorage.setItem(STORAGE_KEYS.seenPriceAlertId, String(alertId));
+                } catch (e) {}
+            }
+
+            function publishPriceChangeAlert(prod, oldPrice, totalChangedCount) {
+                if (!prod || !prod.id) return;
+                const alertObj = {
+                    id: 'pa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    productId: prod.id,
+                    title: prod.title || '',
+                    oldPrice: Number(oldPrice) || 0,
+                    newPrice: Number(prod.price) || 0,
+                    category: prod.category || 'buy',
+                    totalChangedCount: Math.max(1, Number(totalChangedCount) || 1),
+                    createdAt: Date.now()
+                };
+                storeSettings.lastPriceAlert = alertObj;
+                // نعلّم هذا التنبيه كمقروء على جهاز المدير فقط حتى لا يزعج المدير بتعديلاته
+                setSeenPriceAlertId(alertObj.id);
+                saveSettings();
+            }
+
+            function checkCloudPriceAlert() {
+                const alertObj = storeSettings && storeSettings.lastPriceAlert;
+                if (!alertObj || !alertObj.id || !alertObj.productId) return false;
+                if (getSeenPriceAlertId() === String(alertObj.id)) return false;
+                // تجاهل التنبيهات القديمة جداً (أكثر من 48 ساعة)
+                if (alertObj.createdAt && (Date.now() - Number(alertObj.createdAt) > 48 * 60 * 60 * 1000)) {
+                    setSeenPriceAlertId(alertObj.id);
+                    return false;
+                }
+                setSeenPriceAlertId(alertObj.id);
+                const prod = products.find(p => p && p.id === alertObj.productId) || normalizeProduct({
+                    id: alertObj.productId,
+                    title: alertObj.title,
+                    price: alertObj.newPrice,
+                    category: alertObj.category
+                });
+                showPriceChangeBanner(prod, alertObj.oldPrice, {
+                    silent: false,
+                    totalChangedCount: alertObj.totalChangedCount || 1
+                });
+                return true;
+            }
+
+            function testPriceNotificationDemo() {
+                const sample = products[0] || { id: 'demo', title: 'منتج تجريبي', price: 15000, category: 'buy' };
+                const fakeOld = (Number(sample.price) || 15000) + 5000;
+                showPriceChangeBanner(sample, fakeOld, { silent: false, totalChangedCount: 1 });
+            }
+
             function showPriceChangeBanner(prod, oldPrice, options) {
                 if (!prod) return;
                 latestArrivedProduct = prod;
@@ -3643,10 +3745,13 @@
 
                 if (!options || !options.silent) {
                     playNewProductChime();
-                    const toastMsg = isDrop
-                        ? `🔥 انخفض سعر ${prod.title} إلى ${formatPrice(newPrice)}`
-                        : `💰 تغيّر سعر ${prod.title} إلى ${formatPrice(newPrice)}`;
-                    showToast(toastMsg);
+                    const extraTxt2 = totalChangedCount > 1 ? ` (+${totalChangedCount - 1} أخرى)` : '';
+                    showFloatingPriceAlert(
+                        isDrop ? '🔥 تخفيض جديد على السعر!' : '💰 تم تحديث سعر منتج!',
+                        prod.title,
+                        `من ${formatPrice(prevPrice)} ← ${formatPrice(newPrice)}${extraTxt2}`,
+                        isDrop ? '🔥' : '💰'
+                    );
                     triggerPriceChangeSystemNotification(prod, prevPrice, totalChangedCount);
                 }
             }
@@ -3716,7 +3821,7 @@
                             }
                         } catch (e) {}
                     } else if (Notification.permission === 'granted') {
-                        showToast('إشعارات المنتجات الجديدة مفعّلة على جهازك 🔔');
+                        showToast('الإشعارات مفعّلة على جهازك (تغييرات الأسعار والمنتجات الجديدة) 🔔');
                         return;
                     }
                 }
@@ -3793,6 +3898,9 @@
                         if (fbSet && typeof fbSet === 'object') {
                             storeSettings = { ...DEFAULT_SETTINGS, ...fbSet };
                             try { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings)); } catch (e) {}
+                            if (!isAdminUnlocked) {
+                                checkCloudPriceAlert();
+                            }
                         } else if (adminToken) {
                             fbPut('settings', storeSettings);
                         }
@@ -9158,6 +9266,8 @@
                 }
                 const oldVal = oldEl ? oldEl.value.trim() : '';
                 const parsedOld = parseCleanNumericInput(oldVal);
+                const prevPrice = Number(p.price) || 0;
+                const priceDidChange = prevPrice !== np;
                 p.price = np;
                 p.oldPrice = (!isNaN(parsedOld) && parsedOld > 0) ? parsedOld : null;
 
@@ -9173,15 +9283,19 @@
                 markAllCurrentProductsSeen();
                 refreshAllUI();
                 await saveProducts();
+                if (priceDidChange) {
+                    publishPriceChangeAlert(p, prevPrice, 1);
+                }
                 lastLocalProductsSaveAt = Date.now();
                 showToast(movedCatName
                     ? `تم التحديث ونقل المنتج إلى ${movedCatName} ✓`
-                    : 'تم تحديث السعر إلى ' + formatPrice(np));
+                    : (priceDidChange ? `تم تحديث السعر إلى ${formatPrice(np)} وإرسال إشعار للزبائن 🔔` : 'تم تحديث السعر إلى ' + formatPrice(np)));
             }
 
             async function saveAllQuickPrices() {
                 const rows = document.querySelectorAll('[data-quick-row]');
                 let updated = 0;
+                const priceChangedList = [];
                 rows.forEach(row => {
                     const pid = row.getAttribute('data-quick-row');
                     const p = products.find(item => item.id === pid);
@@ -9195,6 +9309,10 @@
                     const ov = (!isNaN(parsedOld) && parsedOld > 0) ? parsedOld : null;
                     let rowChanged = false;
                     if (!isNaN(np) && np >= 0 && (np !== p.price || ov !== p.oldPrice)) {
+                        const prevP = Number(p.price) || 0;
+                        if (prevP !== np) {
+                            priceChangedList.push({ product: p, oldPrice: prevP });
+                        }
                         p.price = np;
                         p.oldPrice = ov;
                         rowChanged = true;
@@ -9213,8 +9331,13 @@
                     markAllCurrentProductsSeen();
                     refreshAllUI();
                     await saveProducts();
+                    if (priceChangedList.length > 0) {
+                        publishPriceChangeAlert(priceChangedList[0].product, priceChangedList[0].oldPrice, priceChangedList.length);
+                    }
                     lastLocalProductsSaveAt = Date.now();
-                    showToast(`تم حفظ التعديلات (${updated} منتج) ✓`);
+                    showToast(priceChangedList.length > 0
+                        ? `تم حفظ التعديلات (${updated} منتج) وإرسال إشعار للزبائن 🔔`
+                        : `تم حفظ التعديلات (${updated} منتج) ✓`);
                 } else {
                     showToast('جميع الأسعار والأقسام محدثة بالفعل');
                 }
@@ -9483,6 +9606,9 @@
                     refreshAllUI();
                     const fbRes = await saveProducts();
                     lastLocalProductsSaveAt = Date.now();
+                    if (existing && Number(existing.price) !== Number(updatedObj.price)) {
+                        publishPriceChangeAlert(updatedObj, Number(existing.price), 1);
+                    }
                     if (!existing) {
                         fbPut('new_product_alert', {
                             productId: updatedObj.id,
@@ -9695,6 +9821,8 @@
                 openProductDetails,
                 dismissNewProductBanner,
                 openLatestNewProduct,
+                hideFloatingPriceAlert,
+                testPriceNotificationDemo,
                 handleHeaderNotifClick,
                 closeProductDetails,
                 editProductFromDetails,
