@@ -1603,6 +1603,16 @@
                             >
                                 <option value="all">🎯 جميع الأقسام</option>
                             </select>
+                            <div id="admin-price-subcategory-wrap" class="hidden pt-1">
+                                <label for="admin-price-subcategory-select" class="block text-[10px] font-black text-gold-light mb-1">🔀 اختر الفرع داخل القسم:</label>
+                                <select
+                                    id="admin-price-subcategory-select"
+                                    onchange="setAdminPriceSubCategory(this.value)"
+                                    class="w-full rounded-xl bg-obsidian border border-gold/45 py-2.5 px-3 text-xs font-extrabold text-white focus:border-gold focus:outline-none"
+                                >
+                                    <option value="all">📋 جميع الفروع</option>
+                                </select>
+                            </div>
                         </div>
 
                         <input
@@ -2975,6 +2985,7 @@
             let productViewMode = 'large'; // 'large' | 'small'
             let activeOrderFilter = 'all';
             let activeAdminPriceCategory = 'all';
+            let activeAdminPriceSubCategory = 'all';
             let activeMyOrderFilter = 'all';
             let searchQuery = '';
             let isAdminUnlocked = false;
@@ -3475,21 +3486,83 @@
                 } catch (e) {}
             }
 
-            function triggerBrowserSystemNotification(prod) {
-                if (!prod || !('Notification' in window)) return;
-                if (Notification.permission !== 'granted') return;
+            function dispatchSystemNotification(title, body, tag, onClickFn) {
                 try {
-                    const cat = getCategoryById(prod.category);
-                    const notif = new Notification('🆕 منتج جديد في متجر حسين عيسى', {
-                        body: `${prod.title} — ${formatPrice(prod.price)} (${cat.name})`,
-                        tag: 'new_prod_' + prod.id
+                    if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+                } catch (e) {}
+                // 1. محاولة الإرسال عبر واجهة أندرويد المدمجة (إن وجدت في أداة APK)
+                try {
+                    if (window.Android && typeof window.Android.showNotification === 'function') {
+                        window.Android.showNotification(title, body);
+                        return;
+                    }
+                } catch (e) {}
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                // 2. محاولة الإرسال عبر Service Worker (الأفضل للعمل في الخلفية)
+                try {
+                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                        navigator.serviceWorker.ready.then(function (reg) {
+                            if (reg && typeof reg.showNotification === 'function') {
+                                reg.showNotification(title, {
+                                    body: body,
+                                    tag: tag,
+                                    renotify: true,
+                                    silent: false
+                                });
+                            }
+                        }).catch(function () {});
+                    }
+                } catch (e) {}
+                // 3. إشعار النظام المباشر (يعمل أثناء تصغير التطبيق في الخلفية)
+                try {
+                    const notif = new Notification(title, {
+                        body: body,
+                        tag: tag,
+                        renotify: true,
+                        silent: false
                     });
                     notif.onclick = function () {
                         try { window.focus(); } catch (e) {}
-                        if (typeof openProductDetails === 'function') openProductDetails(prod.id);
+                        if (typeof onClickFn === 'function') onClickFn();
                         notif.close();
                     };
                 } catch (e) {}
+            }
+
+            function triggerBrowserSystemNotification(prod) {
+                if (!prod) return;
+                const cat = getCategoryById(prod.category);
+                dispatchSystemNotification(
+                    '🆕 منتج جديد في متجر حسين عيسى',
+                    `${prod.title} — ${formatPrice(prod.price)} (${cat.name})`,
+                    'new_prod_' + prod.id,
+                    function () {
+                        if (typeof openProductDetails === 'function') openProductDetails(prod.id);
+                    }
+                );
+            }
+
+            let knownAdminOrderIds = null;
+            function checkAndNotifyNewOrders(ordersList) {
+                if (!Array.isArray(ordersList)) return;
+                if (knownAdminOrderIds === null) {
+                    knownAdminOrderIds = new Set(ordersList.map(o => o && o.id).filter(Boolean));
+                    return;
+                }
+                const newlyArrived = ordersList.filter(o => o && o.id && !knownAdminOrderIds.has(o.id) && o.status === 'new');
+                ordersList.forEach(o => { if (o && o.id) knownAdminOrderIds.add(o.id); });
+                if (newlyArrived.length > 0) {
+                    const ord = newlyArrived[0];
+                    playNewProductChime();
+                    dispatchSystemNotification(
+                        '🛒 طلب جديد في متجر حسين عيسى',
+                        `رقم الطلب ${ord.orderId || ''} — المبلغ: ${formatPrice(ord.total || 0)}`,
+                        'new_ord_' + ord.id,
+                        function () {
+                            if (typeof openAdminDashboard === 'function') openAdminDashboard('orders');
+                        }
+                    );
+                }
             }
 
             function showNewProductArrivalBanner(prod, options) {
@@ -3638,6 +3711,7 @@
                             });
                             arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
                             orders = arr;
+                            if (isAdminUnlocked) checkAndNotifyNewOrders(orders);
                             try { localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders)); } catch (e) {}
                         } else if (fbOrds === null && adminToken) {
                             orders = [];
@@ -8721,6 +8795,12 @@
              */
             function setAdminPriceCategory(catId) {
                 activeAdminPriceCategory = catId || 'all';
+                activeAdminPriceSubCategory = 'all';
+                renderAdminPricesList();
+            }
+
+            function setAdminPriceSubCategory(subId) {
+                activeAdminPriceSubCategory = subId || 'all';
                 renderAdminPricesList();
             }
 
@@ -8743,15 +8823,51 @@
 
             function syncAdminPriceCategorySelect() {
                 const sel = document.getElementById('admin-price-category-select');
-                if (!sel || document.activeElement === sel) return;
-                const opts = [`<option value="all">🎯 جميع الأقسام (${products.length})</option>`].concat(
-                    CATEGORIES.map(c => {
-                        const cnt = products.filter(p => p.category === c.id).length;
-                        return `<option value="${c.id}">${c.icon} ${c.name} (${cnt})</option>`;
-                    })
-                );
-                sel.innerHTML = opts.join('');
-                sel.value = activeAdminPriceCategory || 'all';
+                if (sel && document.activeElement !== sel) {
+                    const opts = [`<option value="all">🎯 جميع الأقسام (${products.length})</option>`].concat(
+                        CATEGORIES.map(c => {
+                            const cnt = products.filter(p => p.category === c.id).length;
+                            return `<option value="${c.id}">${c.icon} ${c.name} (${cnt})</option>`;
+                        })
+                    );
+                    sel.innerHTML = opts.join('');
+                    sel.value = activeAdminPriceCategory || 'all';
+                }
+
+                const subWrap = document.getElementById('admin-price-subcategory-wrap');
+                const subSel = document.getElementById('admin-price-subcategory-select');
+                if (!subWrap || !subSel) return;
+
+                let subList = null;
+                if (activeAdminPriceCategory === 'gamepass') {
+                    subList = GAMEPASS_SUBCATEGORIES;
+                } else if (activeAdminPriceCategory === 'pc') {
+                    subList = PC_SUBCATEGORIES;
+                }
+
+                if (!subList) {
+                    subWrap.classList.add('hidden');
+                    activeAdminPriceSubCategory = 'all';
+                    return;
+                }
+
+                subWrap.classList.remove('hidden');
+                if (document.activeElement !== subSel) {
+                    const catProds = products.filter(p => p.category === activeAdminPriceCategory);
+                    const subOpts = [`<option value="all">📋 جميع الفروع (${catProds.length})</option>`].concat(
+                        subList.map(s => {
+                            const cnt = catProds.filter(p => {
+                                const normSub = activeAdminPriceCategory === 'pc'
+                                    ? normalizePcSubCategory(p.subCategory)
+                                    : normalizeGamepassSubCategory(p.subCategory);
+                                return normSub === s.id;
+                            }).length;
+                            return `<option value="${s.id}">${s.icon} ${s.name} (${cnt})</option>`;
+                        })
+                    );
+                    subSel.innerHTML = subOpts.join('');
+                    subSel.value = activeAdminPriceSubCategory || 'all';
+                }
             }
 
             function renderAdminPricesList() {
@@ -8763,10 +8879,16 @@
                 const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
                 const list = products.filter(p => {
                     const matchCat = activeAdminPriceCategory === 'all' || p.category === activeAdminPriceCategory;
+                    let matchSub = true;
+                    if (activeAdminPriceCategory === 'gamepass' && activeAdminPriceSubCategory !== 'all') {
+                        matchSub = normalizeGamepassSubCategory(p.subCategory) === activeAdminPriceSubCategory;
+                    } else if (activeAdminPriceCategory === 'pc' && activeAdminPriceSubCategory !== 'all') {
+                        matchSub = normalizePcSubCategory(p.subCategory) === activeAdminPriceSubCategory;
+                    }
                     const matchQ = !q ||
                         p.title.toLowerCase().includes(q) ||
                         getCategoryById(p.category).name.toLowerCase().includes(q);
-                    return matchCat && matchQ;
+                    return matchCat && matchSub && matchQ;
                 });
 
                 const countBadge = document.getElementById('admin-prices-filtered-count');
@@ -9460,6 +9582,7 @@
                 setMyOrderFilter,
                 renderMyOrdersList,
                 setAdminPriceCategory,
+                setAdminPriceSubCategory,
                 openProductEditorForCategory,
                 handleCouponCategoryToggle,
                 viewOrderReceiptById,
@@ -9835,12 +9958,12 @@
                 restorePendingAuthIfAny();
                 syncFromFirebase(true);
                 setInterval(function () {
-                    if (isUserTypingInField()) {
+                    if (!document.hidden && isUserTypingInField()) {
                         window.__hiPendingDeferredRefresh = true;
                         return;
                     }
                     syncFromFirebase(true);
-                }, 30000);
+                }, 15000);
                 window.addEventListener('online', function () {
                     flushSyncQueue().then(function () { syncFromFirebase(true); });
                 });
