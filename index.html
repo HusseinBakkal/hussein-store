@@ -3850,17 +3850,32 @@
                     const adminToken = await getValidAdminIdToken();
                     const ts = `t=${Date.now()}`;
 
+                    const setRes = await fetch(buildFbUrl('settings', adminToken, ts));
+                    let fbSetObj = null;
+                    if (setRes && setRes.ok) {
+                        fbSetObj = await setRes.json();
+                    }
+                    const remoteProductsVer = (fbSetObj && typeof fbSetObj === 'object' && Number(fbSetObj.productsUpdatedAt)) ? Number(fbSetObj.productsUpdatedAt) : 0;
+                    const shouldFetchProducts = (Date.now() - lastLocalProductsSaveAt > 12000) && (
+                        lastFullProductsFetchAt === 0 ||
+                        products.length === 0 ||
+                        (remoteProductsVer > 0 && remoteProductsVer !== lastSyncedProductsUpdatedAt) ||
+                        (remoteProductsVer === 0 && (Date.now() - lastFullProductsFetchAt > 90000)) ||
+                        (Date.now() - lastFullProductsFetchAt > 180000)
+                    );
+
                     const reqs = [
-                        fetch(buildFbUrl('products', adminToken, ts)),
-                        fetch(buildFbUrl('settings', adminToken, ts)),
+                        shouldFetchProducts ? fetch(buildFbUrl('products', adminToken, ts)) : Promise.resolve(null),
                         fetch(buildFbUrl('sales_counts', '', ts)),
                         adminToken ? fetch(buildFbUrl('orders', adminToken, ts)) : Promise.resolve(null),
                         adminToken ? fetch(buildFbUrl('users', adminToken, ts)) : Promise.resolve(null)
                     ];
 
-                    const [prodRes, setRes, salesRes, ordRes, usrRes] = await Promise.all(reqs);
+                    const [prodRes, salesRes, ordRes, usrRes] = await Promise.all(reqs);
 
                     if (prodRes && prodRes.ok && (Date.now() - lastLocalProductsSaveAt > 12000)) {
+                        lastFullProductsFetchAt = Date.now();
+                        if (remoteProductsVer > 0) lastSyncedProductsUpdatedAt = remoteProductsVer;
                         const fbProds = await prodRes.json();
                         if (fbProds) {
                             const arr = Array.isArray(fbProds) ? fbProds.filter(Boolean) : Object.values(fbProds).filter(Boolean);
@@ -3902,6 +3917,7 @@
                                         }
                                     }
                                 }
+                                idbSaveProductsCache(products);
                                 try { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products)); } catch (e) {}
                             }
                         } else if (products.length > 0 && adminToken) {
@@ -3910,7 +3926,7 @@
                     }
 
                     if (setRes && setRes.ok) {
-                        const fbSet = await setRes.json();
+                        const fbSet = fbSetObj;
                         if (fbSet && typeof fbSet === 'object') {
                             storeSettings = { ...DEFAULT_SETTINGS, ...fbSet };
                             try { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings)); } catch (e) {}
@@ -4000,7 +4016,59 @@
                 }
             }
 
+            const IDB_NAME = 'hussein_store_hd_cache_v1';
+            const IDB_STORE = 'kv';
+            let lastSyncedProductsUpdatedAt = 0;
+            let lastFullProductsFetchAt = 0;
+
+            function openImageCacheDB() {
+                return new Promise(function (resolve) {
+                    try {
+                        if (!window.indexedDB) { resolve(null); return; }
+                        const req = indexedDB.open(IDB_NAME, 1);
+                        req.onupgradeneeded = function (e) {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                                db.createObjectStore(IDB_STORE);
+                            }
+                        };
+                        req.onsuccess = function (e) { resolve(e.target.result); };
+                        req.onerror = function () { resolve(null); };
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            function idbSaveProductsCache(list) {
+                if (!Array.isArray(list) || list.length === 0) return;
+                openImageCacheDB().then(function (db) {
+                    if (!db) return;
+                    try {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        tx.objectStore(IDB_STORE).put(list, 'products_hd');
+                    } catch (e) {}
+                });
+            }
+
+            function idbLoadProductsCache() {
+                return openImageCacheDB().then(function (db) {
+                    if (!db) return null;
+                    return new Promise(function (resolve) {
+                        try {
+                            const tx = db.transaction(IDB_STORE, 'readonly');
+                            const req = tx.objectStore(IDB_STORE).get('products_hd');
+                            req.onsuccess = function () { resolve(Array.isArray(req.result) ? req.result : null); };
+                            req.onerror = function () { resolve(null); };
+                        } catch (e) {
+                            resolve(null);
+                        }
+                    });
+                });
+            }
+
             function saveProducts() {
+                idbSaveProductsCache(products);
                 try {
                     localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
                 } catch (e) {
@@ -4010,7 +4078,7 @@
                         localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(slimOrders));
                         localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
                     } catch (e2) {
-                        // حفظ نسخة خفيفة محلياً بدون إيقاف الرفع السحابي إلى Firebase
+                        // حفظ نسخة خفيفة في localStorage بينما تبقى الصور عالية الدقة محفوظة في IndexedDB و Firebase
                         try {
                             const slimProds = products.map(p => ({
                                 ...p,
@@ -4020,6 +4088,12 @@
                         } catch (e3) {}
                     }
                 }
+                const nowTs = Date.now();
+                storeSettings.productsUpdatedAt = nowTs;
+                lastSyncedProductsUpdatedAt = nowTs;
+                lastFullProductsFetchAt = nowTs;
+                try { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings)); } catch (e) {}
+                fbPut('settings', storeSettings);
                 return fbPut('products', products);
             }
 
@@ -6476,7 +6550,7 @@
                     <article onclick="openProductDetails('${product.id}')" class="cursor-pointer group overflow-hidden rounded-3xl bg-surface border ${borderStyle} shadow-card transition-colors">
                         <div class="relative aspect-[16/9] w-full overflow-hidden bg-obsidian">
                             ${hasImg ? `
-                                <img src="${escapeHTML(product.imageUrl)}" alt="${safeTitle}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                <img src="${escapeHTML(product.imageUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             ` : ''}
                             ${buildCoverFallbackHTML(product, cat, !hasImg, 'card')}
                             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-surface via-surface/40 to-transparent"></div>
@@ -6587,7 +6661,7 @@
                     <article onclick="openProductDetails('${product.id}')" class="cursor-pointer group overflow-hidden rounded-2xl bg-surface border ${borderStyle} shadow-card flex flex-col transition-colors">
                         <div class="relative aspect-square w-full overflow-hidden bg-obsidian">
                             ${hasImg ? `
-                                <img src="${escapeHTML(product.imageUrl)}" alt="${safeTitle}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                <img src="${escapeHTML(product.imageUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                             ` : ''}
                             ${buildCoverFallbackHTML(product, cat, !hasImg, 'sm')}
                             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface via-surface/35 to-transparent"></div>
@@ -9515,9 +9589,14 @@
                             showToast('تعذر تحميل الصورة المختارة', 'error');
                             resolve(false);
                         };
-                        img.onload = function () {
+                        img.onload = async function () {
                             try {
-                                const MAX_W = 360;
+                                const hasExternalHost = Boolean(
+                                    (storeSettings.cloudinaryCloudName && storeSettings.cloudinaryUploadPreset) ||
+                                    storeSettings.imgbbApiKey
+                                );
+                                // دقة عالية HD: 1200px عند وجود Cloudinary/ImgBB أو 900px بصيغة WebP السريعة على Firebase
+                                const MAX_W = hasExternalHost ? 1200 : 900;
                                 let w = img.width;
                                 let h = img.height;
                                 if (w > MAX_W) {
@@ -9530,21 +9609,49 @@
                                 const ctx = canvas.getContext('2d');
                                 ctx.fillStyle = '#090d0a';
                                 ctx.fillRect(0, 0, w, h);
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.imageSmoothingQuality = 'high';
                                 ctx.drawImage(img, 0, 0, w, h);
 
-                                let compressed = canvas.toDataURL('image/jpeg', 0.62);
-                                if (compressed.length > 75000) {
-                                    compressed = canvas.toDataURL('image/jpeg', 0.45);
+                                // استخدام WebP لأفضل دقة بأصغر حجم (أصغر 40% من JPEG بنفس الوضوح) مع fallback إلى JPEG
+                                const webpTest = canvas.toDataURL('image/webp', 0.86);
+                                const supportsWebp = webpTest && webpTest.startsWith('data:image/webp');
+                                const mime = supportsWebp ? 'image/webp' : 'image/jpeg';
+
+                                let compressed = supportsWebp ? webpTest : canvas.toDataURL('image/jpeg', 0.86);
+                                const maxChars = hasExternalHost ? 650000 : 210000; // ~155KB للـ Firebase HD
+                                if (compressed.length > maxChars) {
+                                    compressed = canvas.toDataURL(mime, 0.78);
                                 }
-                                if (compressed.length > 75000) {
-                                    compressed = canvas.toDataURL('image/jpeg', 0.35);
+                                if (compressed.length > maxChars) {
+                                    compressed = canvas.toDataURL(mime, 0.70);
                                 }
+
                                 const kb = Math.round((compressed.length * 3) / 4 / 1024);
+                                const fmtTag = supportsWebp ? 'WebP HD' : 'JPEG HD';
                                 currentFormImageData = compressed;
                                 const urlIn = document.getElementById('form-image-url');
                                 if (urlIn) urlIn.value = '';
-                                updateFormImagePreview(compressed, `جاهزة (${kb} KB)`);
-                                showToast('تم تجهيز الصورة بنجاح ✓');
+                                updateFormImagePreview(compressed, `${w}×${h} • ${fmtTag} (${kb} KB)`);
+
+                                // إذا كان لديك مفتاح Cloudinary أو ImgBB في الإعدادات، يتم رفعها كرابط سريع جداً
+                                if (hasExternalHost && typeof uploadReceiptToImgBB === 'function') {
+                                    const bdg2 = document.getElementById('form-image-size-badge');
+                                    if (bdg2) bdg2.textContent = `جاري رفع HD (${kb} KB)...`;
+                                    try {
+                                        const upRes = await uploadReceiptToImgBB(compressed, 'prod_' + Date.now());
+                                        if (upRes && upRes.directUrl) {
+                                            currentFormImageData = upRes.directUrl;
+                                            if (urlIn) urlIn.value = upRes.directUrl;
+                                            updateFormImagePreview(upRes.directUrl, `HD سحابي سريع ✓`);
+                                            showToast('تم رفع الصورة بأعلى دقة HD ✓');
+                                            resolve(true);
+                                            return;
+                                        }
+                                    } catch (upErr) {}
+                                }
+
+                                showToast(`تم تجهيز الصورة بدقة عالية (${w}×${h} • ${kb} KB) ✓`);
                                 resolve(true);
                             } catch (err) {
                                 showToast('تعذر معالجة الصورة', 'error');
@@ -10306,6 +10413,12 @@
                     setTimeout(hideSplashScreen, 2200);
                 }
                 loadAllData();
+                idbLoadProductsCache().then(function (cachedList) {
+                    if (cachedList && cachedList.length > 0 && lastFullProductsFetchAt === 0) {
+                        products = cachedList.map(normalizeProduct);
+                        refreshAllUI();
+                    }
+                });
                 initAndroidBackNavigation();
                 (function () {
                     const mrList = document.getElementById('most-requested-list');
