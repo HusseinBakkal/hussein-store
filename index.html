@@ -1735,7 +1735,7 @@
                                     <option value="misc_subs">اشتراكات متنوعة — (واتساب 07717164455 فقط)</option>
                                     <option value="pc">قسم PC — (واتساب 07717164455 فقط)</option>
                                     <option value="playstation">قسم PlayStation — (واتساب 07717164455 فقط)</option>
-                                    <option value="rentals">تأجير ألعاب Xbox-PS — (واتساب 07717164455 فقط)</option>
+                                    <option value="rentals">قسم تأجير ألعاب — (واتساب 07717164455 فقط)</option>
                                 </select>
                             </div>
 
@@ -1765,6 +1765,14 @@
                                     <option value="ps_games">🎮 ألعاب</option>
                                     <option value="ps_plus">➕ اشتراكات بلس</option>
                                     <option value="ps_shared_two">👥 مشترك بين شخصين</option>
+                                </select>
+                            </div>
+
+                            <div id="form-rent-subcategory-wrap" class="hidden">
+                                <label for="form-rent-subcategory" class="block text-xs font-extrabold text-teal-300 mb-1">⏳ الفرع داخل قسم تأجير ألعاب *</label>
+                                <select id="form-rent-subcategory" class="w-full rounded-2xl bg-surface border border-teal-400/50 py-3 px-3 text-xs font-bold text-white focus:border-teal-300 focus:outline-none">
+                                    <option value="rent_xbox">🟢 XBOX</option>
+                                    <option value="rent_ps">🔵 PS5-PS4</option>
                                 </select>
                             </div>
 
@@ -2828,7 +2836,7 @@
                 },
                 {
                     id: 'rentals',
-                    name: 'تأجير ألعاب Xbox-PS',
+                    name: 'قسم تأجير ألعاب',
                     icon: '⏳',
                     channel: 'whatsapp',
                     badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-400/45',
@@ -2855,6 +2863,11 @@
                 { id: 'ps_games', name: 'ألعاب', icon: '🎮' },
                 { id: 'ps_plus', name: 'اشتراكات بلس', icon: '➕' },
                 { id: 'ps_shared_two', name: 'مشترك بين شخصين', icon: '👥' }
+            ];
+
+            const RENTALS_SUBCATEGORIES = [
+                { id: 'rent_xbox', name: 'XBOX', icon: '🟢' },
+                { id: 'rent_ps', name: 'PS5-PS4', icon: '🔵' }
             ];
 
             const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -3102,6 +3115,7 @@
                 {
                     id: 'prod_rent_fc26_xbox_ps',
                     category: 'rentals',
+                    subCategory: 'rent_xbox',
                     title: 'تأجير EA Sports FC 26 (أسبوع / شهر) - Xbox & PS',
                     price: 15000,
                     oldPrice: 20000,
@@ -3117,6 +3131,7 @@
                 {
                     id: 'prod_rent_gtavi_xbox_ps',
                     category: 'rentals',
+                    subCategory: 'rent_ps',
                     title: 'تأجير GTA VI (أسبوع / أسبوعين) - Xbox & PS',
                     price: 20000,
                     oldPrice: null,
@@ -3156,6 +3171,7 @@
             let activePcSubCategory = 'all';
             let activeGamepassSubCategory = 'all';
             let activePlaystationSubCategory = 'all';
+            let activeRentalsSubCategory = 'all';
             let productSort = 'price_asc'; // 'price_asc' | 'price_desc' | 'most_requested'
             let productViewMode = 'large'; // 'large' | 'small'
             let activeOrderFilter = 'all';
@@ -4317,6 +4333,15 @@
                 return PLAYSTATION_SUBCATEGORIES.find(s => s.id === norm) || PLAYSTATION_SUBCATEGORIES[0];
             }
 
+            function normalizeRentalsSubCategory(subId) {
+                return RENTALS_SUBCATEGORIES.some(s => s.id === subId) ? subId : 'rent_xbox';
+            }
+
+            function getRentalsSubCategoryById(subId) {
+                const norm = normalizeRentalsSubCategory(subId);
+                return RENTALS_SUBCATEGORIES.find(s => s.id === norm) || RENTALS_SUBCATEGORIES[0];
+            }
+
             function getProductCategoryDisplayLabel(product, cat) {
                 const c = cat || getCategoryById(product && product.category);
                 if (c.id === 'pc') {
@@ -4331,6 +4356,10 @@
                     const sub = getPlaystationSubCategoryById(product && product.subCategory);
                     return `${c.name} • ${sub.name}`;
                 }
+                if (c.id === 'rentals') {
+                    const sub = getRentalsSubCategoryById(product && product.subCategory);
+                    return `${c.name} • ${sub.name}`;
+                }
                 return c.name;
             }
 
@@ -4343,7 +4372,7 @@
                         ? normalizePcSubCategory(p.subCategory)
                         : (cat.id === 'gamepass'
                             ? normalizeGamepassSubCategory(p.subCategory)
-                            : (cat.id === 'playstation' ? normalizePlaystationSubCategory(p.subCategory) : '')),
+                            : (cat.id === 'playstation' ? normalizePlaystationSubCategory(p.subCategory) : (cat.id === 'rentals' ? normalizeRentalsSubCategory(p.subCategory) : ''))),
                     title: String(p.title || '').trim(),
                     price: Number(p.price) || 0,
                     oldPrice: (p.oldPrice !== null && p.oldPrice !== '' && !isNaN(Number(p.oldPrice)) && Number(p.oldPrice) > 0) ? Number(p.oldPrice) : null,
@@ -6366,6 +6395,7 @@
                 activePcSubCategory = 'all';
                 activeGamepassSubCategory = 'all';
                 activePlaystationSubCategory = 'all';
+                activeRentalsSubCategory = 'all';
                 clearStoreSearch();
                 renderCategoryPills();
                 renderPcSubCategoriesBar();
@@ -6426,6 +6456,9 @@
                 if (nextCat !== 'playstation') {
                     activePlaystationSubCategory = 'all';
                 }
+                if (nextCat !== 'rentals') {
+                    activeRentalsSubCategory = 'all';
+                }
                 activeCategory = nextCat;
                 renderCategoryPills();
                 renderPcSubCategoriesBar();
@@ -6447,6 +6480,12 @@
 
             function selectPlaystationSubCategory(subId) {
                 activePlaystationSubCategory = subId || 'all';
+                renderPcSubCategoriesBar();
+                renderProductsGrid();
+            }
+
+            function selectRentalsSubCategory(subId) {
+                activeRentalsSubCategory = subId || 'all';
                 renderPcSubCategoriesBar();
                 renderProductsGrid();
             }
@@ -6531,6 +6570,34 @@
                                 <span class="flex items-center gap-1 min-w-0">
                                     <span class="shrink-0">${sp.icon}</span>
                                     <span class="truncate">${sp.name}</span>
+                                </span>
+                                <span class="shrink-0 rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
+                            </button>
+                        `;
+                    }).join('');
+                    return;
+                }
+
+                if (activeCategory === 'rentals') {
+                    const rentProducts = products.filter(p => p.category === 'rentals');
+                    const subPills = [{ id: 'all', name: 'الكل', icon: '⏳' }].concat(RENTALS_SUBCATEGORIES);
+                    bar.classList.remove('hidden');
+                    bar.innerHTML = subPills.map(sp => {
+                        const isActive = activeRentalsSubCategory === sp.id;
+                        const count = sp.id === 'all'
+                            ? rentProducts.length
+                            : rentProducts.filter(p => normalizeRentalsSubCategory(p.subCategory) === sp.id).length;
+                        const style = isActive
+                            ? 'bg-teal-400 text-obsidian border-teal-300 font-black shadow-lg'
+                            : 'bg-obsidian text-teal-300 border-teal-500/40 font-bold hover:border-teal-400';
+                        const countStyle = isActive
+                            ? 'bg-obsidian/20 text-obsidian'
+                            : 'bg-teal-500/15 text-teal-300';
+                        return `
+                            <button type="button" onclick="selectRentalsSubCategory('${sp.id}')" class="w-full rounded-xl border px-2.5 py-2 text-[11px] transition-all active:scale-95 flex items-center justify-between gap-1 ${style}">
+                                <span class="flex items-center gap-1 min-w-0">
+                                    <span class="shrink-0">${sp.icon}</span>
+                                    <span class="truncate" dir="ltr">${sp.name}</span>
                                 </span>
                                 <span class="shrink-0 rounded-full px-1.5 text-[10px] ${countStyle}">${count}</span>
                             </button>
@@ -7285,7 +7352,9 @@
                             ? normalizeGamepassSubCategory(p.subCategory) === activeGamepassSubCategory
                             : (activeCategory === 'playstation' && activePlaystationSubCategory !== 'all')
                                 ? normalizePlaystationSubCategory(p.subCategory) === activePlaystationSubCategory
-                                : true;
+                                : ((activeCategory === 'rentals' && activeRentalsSubCategory !== 'all')
+                                    ? normalizeRentalsSubCategory(p.subCategory) === activeRentalsSubCategory
+                                    : true);
                     const catName = getProductCategoryDisplayLabel(p);
                     const matchSearch = !searchQuery ||
                         p.title.toLowerCase().includes(searchQuery) ||
@@ -9733,6 +9802,8 @@
                 if (gpWrap) gpWrap.classList.toggle('hidden', catVal !== 'gamepass');
                 const psWrap = document.getElementById('form-ps-subcategory-wrap');
                 if (psWrap) psWrap.classList.toggle('hidden', catVal !== 'playstation');
+                const rentWrap = document.getElementById('form-rent-subcategory-wrap');
+                if (rentWrap) rentWrap.classList.toggle('hidden', catVal !== 'rentals');
             }
 
             function openProductEditorForCategory(catId) {
@@ -9768,6 +9839,8 @@
                     subList = PC_SUBCATEGORIES;
                 } else if (activeAdminPriceCategory === 'playstation') {
                     subList = PLAYSTATION_SUBCATEGORIES;
+                } else if (activeAdminPriceCategory === 'rentals') {
+                    subList = RENTALS_SUBCATEGORIES;
                 }
 
                 if (!subList) {
@@ -9786,7 +9859,9 @@
                                     ? normalizePcSubCategory(p.subCategory)
                                     : (activeAdminPriceCategory === 'playstation'
                                         ? normalizePlaystationSubCategory(p.subCategory)
-                                        : normalizeGamepassSubCategory(p.subCategory));
+                                        : (activeAdminPriceCategory === 'rentals'
+                                            ? normalizeRentalsSubCategory(p.subCategory)
+                                            : normalizeGamepassSubCategory(p.subCategory)));
                                 return normSub === s.id;
                             }).length;
                             return `<option value="${s.id}">${s.icon} ${s.name} (${cnt})</option>`;
@@ -9813,6 +9888,8 @@
                         matchSub = normalizePcSubCategory(p.subCategory) === activeAdminPriceSubCategory;
                     } else if (activeAdminPriceCategory === 'playstation' && activeAdminPriceSubCategory !== 'all') {
                         matchSub = normalizePlaystationSubCategory(p.subCategory) === activeAdminPriceSubCategory;
+                    } else if (activeAdminPriceCategory === 'rentals' && activeAdminPriceSubCategory !== 'all') {
+                        matchSub = normalizeRentalsSubCategory(p.subCategory) === activeAdminPriceSubCategory;
                     }
                     const matchQ = !q ||
                         p.title.toLowerCase().includes(q) ||
@@ -10084,6 +10161,8 @@
                     if (gpSubSel) gpSubSel.value = normalizeGamepassSubCategory(p.subCategory);
                     const psSubSel = document.getElementById('form-ps-subcategory');
                     if (psSubSel) psSubSel.value = normalizePlaystationSubCategory(p.subCategory);
+                    const rentSubSel = document.getElementById('form-rent-subcategory');
+                    if (rentSubSel) rentSubSel.value = normalizeRentalsSubCategory(p.subCategory);
                     toggleFormPcSubcategoryField();
                     document.getElementById('form-price').value = p.price;
                     document.getElementById('form-old-price').value = p.oldPrice ?? '';
@@ -10106,6 +10185,8 @@
                     if (gpSubSelNew) gpSubSelNew.value = (activeCategory === 'gamepass' && activeGamepassSubCategory !== 'all') ? activeGamepassSubCategory : 'gp_new';
                     const psSubSelNew = document.getElementById('form-ps-subcategory');
                     if (psSubSelNew) psSubSelNew.value = (activeCategory === 'playstation' && activePlaystationSubCategory !== 'all') ? activePlaystationSubCategory : 'ps_games';
+                    const rentSubSelNew = document.getElementById('form-rent-subcategory');
+                    if (rentSubSelNew) rentSubSelNew.value = (activeCategory === 'rentals' && activeRentalsSubCategory !== 'all') ? activeRentalsSubCategory : 'rent_xbox';
                     toggleFormPcSubcategoryField();
                     document.getElementById('form-price').value = '';
                     document.getElementById('form-old-price').value = '';
@@ -10316,7 +10397,9 @@
                         ? normalizeGamepassSubCategory(document.getElementById('form-gp-subcategory')?.value)
                         : (cat.id === 'playstation'
                             ? normalizePlaystationSubCategory(document.getElementById('form-ps-subcategory')?.value)
-                            : ''));
+                            : (cat.id === 'rentals'
+                                ? normalizeRentalsSubCategory(document.getElementById('form-rent-subcategory')?.value)
+                                : '')));
 
                 const updatedObj = normalizeProduct({
                     id: existingId || undefined,
