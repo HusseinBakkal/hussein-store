@@ -618,7 +618,7 @@
                             أهلاً بك في <span class="text-xbox-neon">متجر حسين عيسى</span>
                         </h2>
                         <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                            شراء، حسابات مملوكة، مشترك شخصين، وكيم باس عبر <strong class="text-xbox-neon">واتساب</strong> • مشترك طريقة تشغيل عبر <strong class="text-telegram-light">تليكرام</strong>.
+                            شراء، حسابات مملوكة، مشترك شخصين، وكيم باس عبر <strong class="text-xbox-neon">واتساب</strong> • مشترك طريقة تشغيل عبر <strong class="text-telegram-light">تليكرام</strong> و<strong class="text-xbox-neon">واتساب</strong>.
                         </p>
                     </div>
 
@@ -994,8 +994,12 @@
                             <span dir="ltr" class="js-wa-display font-black">0771 716 4455</span>
                         </div>
                         <div class="flex items-center justify-between text-telegram-light">
-                            <span>• مشترك طريقة تشغيل فقط (تليكرام):</span>
+                            <span>• مشترك طريقة تشغيل (تليكرام):</span>
                             <span dir="ltr" class="js-tg-display font-black">@Satans04</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xbox-neon">
+                            <span>• مشترك طريقة تشغيل (واتساب):</span>
+                            <span dir="ltr" class="js-method-wa-display font-black">0785 074 3269</span>
                         </div>
                     </div>
                 </div>
@@ -1082,7 +1086,7 @@
                         <div id="checkout-mixed-notice" class="hidden rounded-2xl bg-gold/10 border border-gold/45 p-3 space-y-1">
                             <div class="text-xs font-black text-gold-light">⚡ تقسيم ذكي للسلة المختلطة</div>
                             <p class="text-[11px] text-slate-300 leading-relaxed">
-                                تحتوي سلتك على منتجات <strong class="text-xbox-neon">واتساب</strong> ومنتجات <strong class="text-telegram-light">مشترك طريقة تشغيل (تليكرام @Satans04)</strong>. تم فصلها إلى زرين مستقلين بالأسفل ليُرسل كل طلب مع وصله إلى قناته المخصصة تلقائياً.
+                                تحتوي سلتك على منتجات <strong class="text-xbox-neon">واتساب</strong> ومنتجات <strong class="text-telegram-light">مشترك طريقة تشغيل (تليكرام @Satans04 أو واتساب)</strong>. تم فصلها إلى زرين مستقلين بالأسفل ليُرسل كل طلب مع وصله إلى قناته المخصصة تلقائياً.
                             </p>
                         </div>
 
@@ -1093,6 +1097,39 @@
                                 <button id="checkout-clear-cart-btn" onclick="clearCart()" class="text-[11px] font-bold text-rose-400 hover:underline">إفراغ السلة</button>
                             </div>
                             <div id="checkout-items-list" class="space-y-2"></div>
+
+                            <!-- شروط وضمان حسابات مشترك طريقة تشغيل (تظهر فقط عند وجود منتج من قسم مشترك طريقة تشغيل) -->
+                            <div id="checkout-shared-method-terms" class="hidden rounded-3xl bg-gradient-to-b from-amber-500/15 via-obsidian to-obsidian border-2 border-amber-500/55 p-3.5 space-y-2.5 shadow-lg">
+                                <div class="text-center space-y-1 border-b border-amber-500/25 pb-2">
+                                    <div class="inline-block rounded-full bg-telegram/20 border border-telegram/45 px-2.5 py-0.5 text-[10px] font-black text-telegram-light">
+                                        حسابات متجر ضمان سنة بس دائمي
+                                    </div>
+                                    <h4 class="text-xs sm:text-sm font-black text-amber-300">⚠️ شروط وضمان الحساب المشترك ⚠️</h4>
+                                </div>
+
+                                <div class="rounded-2xl bg-rose-500/15 border border-rose-500/45 p-2.5 text-[11px] font-black text-rose-300 leading-relaxed">
+                                    🚨 تنبيه: ممنوع تسوي حساب رئيسي؛ في حال سويت يظهر جهازك مع رقم سريال واسحب منك بدون ارجاع مبلغ.
+                                </div>
+
+                                <div class="space-y-1.5 text-[11px] text-slate-200 leading-relaxed font-semibold max-h-56 overflow-y-auto pl-1">
+                                    <p><strong class="text-amber-300">1-</strong> حساب دائمي بس ضمان سنة</p>
+                                    <p><strong class="text-amber-300">2-</strong> ضمان شهر للحساب في حال تعطل حساب</p>
+                                    <p><strong class="text-amber-300">3-</strong> تسوي طريقة تشغيل كلما تطفي الجهاز، الطرق مجربة وشغالة، ولا يوجد ارجاع أو تبديل في حال ما كدرت تشغل (قرر قبل الشراء)</p>
+                                    <p><strong class="text-amber-300">5-</strong> حساب قانوني ورسمي ومشتراة بفلوسنا، وغير مضر للجهاز ولا لحساباتك الأساسية، ولا أعطي ضمان بهذا الموضوع نهائياً.</p>
+                                    <p><strong class="text-amber-300">6-</strong> لاتحذف حسابك الي مشتري منه (تلي، واتساب، أو ماسنجر). يسقط ضمانك في حال حذف</p>
+                                    <p><strong class="text-amber-300">7-</strong> في حال انحذف حساب بالغلط او تفرمت جهازك لايمكن ارجاع حساب يكون دفع نص مبلغ</p>
+                                    <p><strong class="text-amber-300">9-</strong> لازم تدخل للحساب كل 14 يوم (حتى لو ماتلعب) في حال نسيان وطلب رمز تدفع نص مبلغ حتى ترجع</p>
+                                    <p><strong class="text-amber-300">10-</strong> يوجد كروب خاص للمشتركين للحل مشاكل</p>
+                                    <p><strong class="text-amber-300">11-</strong> في حال توقف طريقة من قبل شركة اكس بوكس لايمكن بهذا حاله مطالبة بارجاع مبلغ</p>
+                                    <p><strong class="text-amber-300">12-</strong> بعد بيع اكس بوكس لايمكن نقل حساب نهائيا</p>
+                                </div>
+
+                                <label class="cursor-pointer rounded-2xl bg-xbox-neon/15 border-2 border-xbox-neon/50 px-3 py-2.5 flex items-center gap-2.5 select-none">
+                                    <input id="shared-method-agree-checkbox" type="checkbox" checked class="h-4 w-4 accent-xbox-neon rounded shrink-0">
+                                    <span class="text-[11px] font-black text-xbox-neon leading-snug">في حال الشراء فإنك توافق على هذه الشروط.</span>
+                                </label>
+                            </div>
+
                             <!-- أرقام الدعم للاستفسار قبل التحويل -->
                             <div id="checkout-support-box" class="rounded-2xl bg-sky-500/10 border border-sky-400/35 p-3 space-y-2"></div>
                         </div>
@@ -1690,8 +1727,8 @@
                             <div>
                                 <label for="form-category" class="block text-xs font-extrabold text-gold-light mb-1">📂 القسم الحالي / تغيير ونقل إلى قسم آخر *</label>
                                 <select id="form-category" required onchange="toggleFormPcSubcategoryField()" class="w-full rounded-2xl bg-surface border border-slate-700 py-3 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
-                                    <option value="buy">قسم شراء — (واتساب فقط)</option>
-                                    <option value="shared_method">مشترك طريقة تشغيل — (تليكرام @Satans04 فقط)</option>
+                                    <option value="buy">قسم شراء Xbox — (واتساب فقط)</option>
+                                    <option value="shared_method">مشترك طريقة تشغيل — (تليكرام @Satans04 + واتساب 07850743269)</option>
                                     <option value="shared_two">قسم مشترك شخصين — (واتساب فقط)</option>
                                     <option value="gamepass">قسم كيم باس التمت — (واتساب فقط)</option>
                                     <option value="owned_accounts">قسم حسابات مملوكة — (واتساب فقط)</option>
@@ -1773,6 +1810,20 @@
                     <!-- التبويب 4: الإعدادات والنسخ الاحتياطي (Settings & Backup) -->
                     <!-- ========================================================= -->
                     <div id="admin-panel-settings" class="hidden space-y-4 pb-6">
+                        <!-- إدارة صور أقسام المتجر (رفع صور أجهزة حقيقية لكل قسم أونلاين عبر Firebase) -->
+                        <div class="rounded-3xl bg-surface border border-xbox-neon/45 p-4 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-xs font-black text-xbox-neon flex items-center gap-1.5">
+                                    <span>🖼️ صور أقسام المتجر (صور الأجهزة)</span>
+                                </h4>
+                                <span class="rounded-full bg-xbox-neon/15 border border-xbox-neon/35 text-xbox-neon px-2 py-0.5 text-[10px] font-black">تُحفظ أونلاين</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-relaxed">
+                                يمكنك رفع أي صورة جهاز حقيقية من استوديو هاتفك لكل قسم، وستظهر فوراً لجميع الزبائن.
+                            </p>
+                            <div id="admin-category-images-list" class="space-y-2"></div>
+                        </div>
+
                         <!-- إدارة أكواد الخصم المؤقتة (تعمل أونلاين عبر Firebase) -->
                         <div class="rounded-3xl bg-surface border border-gold/45 p-4 space-y-3">
                             <div class="flex items-center justify-between gap-2">
@@ -2529,6 +2580,51 @@
         </div>
 
         <!-- =================================================================== -->
+        <!-- نافذة شروط وضمان الحساب المشترك الفورية عند الإضافة للسلة (قسم مشترك طريقة تشغيل فقط) -->
+        <div id="shared-method-terms-modal" class="hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-black/90 p-0 sm:p-4">
+            <div class="sheet-slide w-full max-w-md max-h-[92vh] rounded-t-3xl sm:rounded-3xl bg-surface border-t sm:border-2 border-amber-500/65 flex flex-col overflow-hidden shadow-2xl">
+                <div class="p-4 bg-gradient-to-b from-amber-500/20 via-obsidian to-obsidian border-b border-amber-500/30 text-center space-y-1.5">
+                    <div class="inline-block rounded-full bg-telegram/20 border border-telegram/45 px-3 py-0.5 text-[11px] font-black text-telegram-light">
+                        حسابات متجر ضمان سنة بس دائمي
+                    </div>
+                    <h3 class="text-base font-black text-amber-300">⚠️ شروط وضمان الحساب المشترك ⚠️</h3>
+                    <p id="shared-method-modal-product-name" class="text-[11px] font-bold text-xbox-neon truncate"></p>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-4 space-y-3">
+                    <div class="rounded-2xl bg-rose-500/15 border border-rose-500/50 p-3 text-xs font-black text-rose-300 leading-relaxed">
+                        🚨 تنبيه: ممنوع تسوي حساب رئيسي؛ في حال سويت يظهر جهازك مع رقم سريال واسحب منك بدون ارجاع مبلغ.
+                    </div>
+
+                    <div class="rounded-2xl bg-obsidian border border-slate-800 p-3.5 space-y-2 text-xs text-slate-200 leading-relaxed font-semibold">
+                        <p><strong class="text-amber-300">1-</strong> حساب دائمي بس ضمان سنة</p>
+                        <p><strong class="text-amber-300">2-</strong> ضمان شهر للحساب في حال تعطل حساب</p>
+                        <p><strong class="text-amber-300">3-</strong> تسوي طريقة تشغيل كلما تطفي الجهاز، الطرق مجربة وشغالة، ولا يوجد ارجاع أو تبديل في حال ما كدرت تشغل (قرر قبل الشراء)</p>
+                        <p><strong class="text-amber-300">5-</strong> حساب قانوني ورسمي ومشتراة بفلوسنا، وغير مضر للجهاز ولا لحساباتك الأساسية، ولا أعطي ضمان بهذا الموضوع نهائياً.</p>
+                        <p><strong class="text-amber-300">6-</strong> لاتحذف حسابك الي مشتري منه (تلي، واتساب، أو ماسنجر). يسقط ضمانك في حال حذف</p>
+                        <p><strong class="text-amber-300">7-</strong> في حال انحذف حساب بالغلط او تفرمت جهازك لايمكن ارجاع حساب يكون دفع نص مبلغ</p>
+                        <p><strong class="text-amber-300">9-</strong> لازم تدخل للحساب كل 14 يوم (حتى لو ماتلعب) في حال نسيان وطلب رمز تدفع نص مبلغ حتى ترجع</p>
+                        <p><strong class="text-amber-300">10-</strong> يوجد كروب خاص للمشتركين للحل مشاكل</p>
+                        <p><strong class="text-amber-300">11-</strong> في حال توقف طريقة من قبل شركة اكس بوكس لايمكن بهذا حاله مطالبة بارجاع مبلغ</p>
+                        <p><strong class="text-amber-300">12-</strong> بعد بيع اكس بوكس لايمكن نقل حساب نهائيا</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-xbox-neon/10 border border-xbox-neon/40 px-3 py-2.5 text-center text-xs font-black text-xbox-neon">
+                        ✓ في حال الشراء فإنك توافق على هذه الشروط.
+                    </div>
+                </div>
+
+                <div class="p-4 border-t border-slate-800 bg-obsidian/95 space-y-2">
+                    <button type="button" onclick="confirmSharedMethodTermsPopup(true)" class="w-full rounded-2xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-xs py-3.5 shadow-telegram active:scale-95 transition-transform">
+                        🛒 موافق • فتح السلة وإتمام الطلب
+                    </button>
+                    <button type="button" onclick="confirmSharedMethodTermsPopup(false)" class="w-full rounded-2xl bg-xbox-neon/15 border border-xbox-neon/45 text-xbox-neon font-black text-xs py-3 active:scale-95 transition-transform">
+                        ✓ موافق • متابعة التصفح
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- نافذة التأكيد المخصصة (Custom Confirm Modal) -->
         <!-- =================================================================== -->
         <div id="confirm-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
@@ -2644,7 +2740,8 @@
                 imgbbApiKey: '',
                 cloudinaryCloudName: '',
                 cloudinaryUploadPreset: '',
-                coupons: []
+                coupons: [],
+                categoryImages: {}
             };
 
             /**
@@ -2658,7 +2755,7 @@
             const CATEGORIES = [
                 {
                     id: 'buy',
-                    name: 'قسم شراء',
+                    name: 'قسم شراء Xbox',
                     icon: '🎮',
                     channel: 'whatsapp',
                     badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35',
@@ -4211,7 +4308,7 @@
                     badge: String(p.badge || '').trim(),
                     description: String(p.description || 'متوفر للتفعيل الفوري مع ضمان متجر حسين عيسى.').trim(),
                     platform: String(p.platform || 'Xbox Series X|S • Xbox One').trim(),
-                    deliveryType: String(p.deliveryType || (cat.channel === 'telegram' ? 'تسليم عبر تليكرام @Satans04' : 'تسليم فوري عبر واتساب المتجر')).trim(),
+                    deliveryType: String(p.deliveryType || (cat.channel === 'telegram' ? 'تسليم عبر تليكرام @Satans04 أو واتساب' : 'تسليم فوري عبر واتساب المتجر')).trim(),
                     imageUrl: String(p.imageUrl || '').trim(),
                     themeGradient: p.themeGradient || cat.fallbackGradient,
                     accentHex: p.accentHex || cat.accentHex,
@@ -6404,6 +6501,309 @@
                 bar.innerHTML = '';
             }
 
+            function getCategoryCustomImage(catId) {
+                if (!storeSettings || !storeSettings.categoryImages || typeof storeSettings.categoryImages !== 'object') return '';
+                return String(storeSettings.categoryImages[catId] || '').trim();
+            }
+
+            function getCategoryDeviceArtworkHTML(catId) {
+                switch (catId) {
+                    case 'buy':
+                        // Xbox Series X طبيعي + شعار Xbox
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.6)]">
+                            <defs>
+                                <linearGradient id="natXsxBody" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#374151"/>
+                                    <stop offset="45%" stop-color="#1f2937"/>
+                                    <stop offset="100%" stop-color="#0b0f14"/>
+                                </linearGradient>
+                                <linearGradient id="natXsxSide" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#111827"/>
+                                    <stop offset="100%" stop-color="#050709"/>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="42" cy="57" rx="28" ry="4" fill="#000" fill-opacity="0.45"/>
+                            <!-- Xbox Series X Console -->
+                            <polygon points="18,12 36,8 46,11 28,15" fill="#1e2420"/>
+                            <ellipse cx="32" cy="11.5" rx="9" ry="2.2" fill="#22c55e" fill-opacity="0.75"/>
+                            <polygon points="18,12 28,15 28,55 18,51" fill="url(#natXsxSide)"/>
+                            <polygon points="28,15 46,11 46,52 28,55" fill="url(#natXsxBody)"/>
+                            <circle cx="32.5" cy="21" r="2.2" fill="#f8fafc"/>
+                            <rect x="41.5" y="38" width="1.5" height="10" rx="0.7" fill="#030504"/>
+                            <!-- Xbox Controller -->
+                            <g transform="translate(38,31) scale(0.75)">
+                                <path d="M10,12 C10,5 18,3 26,3 C34,3 42,5 42,12 L46,28 C47,33 41,36 37,32 L33,25 L19,25 L15,32 C11,36 5,33 6,28 Z" fill="#1f2421" stroke="#4b5563" stroke-width="1.2"/>
+                                <circle cx="26" cy="10" r="3" fill="#22c55e"/>
+                                <path d="M24.2,8.4 c1.2,0.8 2.4,1.9 3.6,3.2 M27.8,8.4 c-1.2,0.8 -2.4,1.9 -3.6,3.2" stroke="#052e16" stroke-width="1" stroke-linecap="round"/>
+                                <circle cx="17" cy="14" r="3.2" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+                                <circle cx="31.5" cy="19.5" r="3.2" fill="#0f172a" stroke="#64748b" stroke-width="0.8"/>
+                                <circle cx="36" cy="13" r="1.4" fill="#facc15"/>
+                                <circle cx="39" cy="15.2" r="1.4" fill="#ef4444"/>
+                                <circle cx="36" cy="17.4" r="1.4" fill="#22c55e"/>
+                                <circle cx="33" cy="15.2" r="1.4" fill="#38bdf8"/>
+                            </g>
+                        </svg>`;
+                    case 'shared_method':
+                        // Xbox Series S أبيض طبيعي
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <defs>
+                                <linearGradient id="natXss" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="70%" stop-color="#e2e8f0"/>
+                                    <stop offset="100%" stop-color="#94a3b8"/>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="42" cy="56" rx="30" ry="4" fill="#000" fill-opacity="0.4"/>
+                            <rect x="11" y="13" width="62" height="38" rx="4.5" fill="url(#natXss)" stroke="#cbd5e1" stroke-width="0.8"/>
+                            <!-- Black Circular Vent -->
+                            <circle cx="32" cy="32" r="13.5" fill="#111827"/>
+                            <circle cx="32" cy="32" r="10.5" fill="#1e293b" stroke="#030712" stroke-width="1.5" stroke-dasharray="1.8 1.8"/>
+                            <circle cx="32" cy="32" r="6" fill="#0f172a"/>
+                            <!-- Xbox Power Button -->
+                            <circle cx="64" cy="21" r="2.6" fill="#0f172a"/>
+                            <path d="M62.6,19.7 c0.9,0.6 1.8,1.5 2.8,2.5 M65.4,19.7 c-0.9,0.6 -1.8,1.5 -2.8,2.5" stroke="#38bdf8" stroke-width="0.9" stroke-linecap="round"/>
+                            <rect x="57" y="43" width="10" height="2.4" rx="1.2" fill="#64748b"/>
+                        </svg>`;
+                    case 'shared_two':
+                        // يدتا تحكم ألعاب طبيعيتان (مشترك شخصين)
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <ellipse cx="42" cy="56" rx="28" ry="4" fill="#000" fill-opacity="0.4"/>
+                            <!-- Back White Controller -->
+                            <g transform="translate(8,11) rotate(-8) scale(0.84)">
+                                <path d="M10,12 C10,5 18,3 26,3 C34,3 42,5 42,12 L46,28 C47,33 41,36 37,32 L33,25 L19,25 L15,32 C11,36 5,33 6,28 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+                                <circle cx="26" cy="10" r="2.7" fill="#0f172a"/>
+                                <circle cx="17" cy="14" r="3" fill="#475569"/>
+                                <circle cx="31.5" cy="19.5" r="3" fill="#475569"/>
+                                <circle cx="36" cy="13.5" r="1.3" fill="#22c55e"/>
+                                <circle cx="38.8" cy="15.5" r="1.3" fill="#ef4444"/>
+                            </g>
+                            <!-- Front Black Controller -->
+                            <g transform="translate(34,20) rotate(8) scale(0.86)">
+                                <path d="M10,12 C10,5 18,3 26,3 C34,3 42,5 42,12 L46,28 C47,33 41,36 37,32 L33,25 L19,25 L15,32 C11,36 5,33 6,28 Z" fill="#1e242b" stroke="#64748b" stroke-width="1"/>
+                                <circle cx="26" cy="10" r="2.7" fill="#a855f7"/>
+                                <circle cx="17" cy="14" r="3" fill="#090d0a" stroke="#475569" stroke-width="0.8"/>
+                                <circle cx="31.5" cy="19.5" r="3" fill="#090d0a" stroke="#475569" stroke-width="0.8"/>
+                                <circle cx="36" cy="13" r="1.3" fill="#facc15"/>
+                                <circle cx="38.8" cy="15.2" r="1.3" fill="#ef4444"/>
+                                <circle cx="36" cy="17.4" r="1.3" fill="#22c55e"/>
+                                <circle cx="33.2" cy="15.2" r="1.3" fill="#38bdf8"/>
+                            </g>
+                        </svg>`;
+                    case 'gamepass':
+                        // شعار Xbox Game Pass Ultimate طبيعي
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <defs>
+                                <linearGradient id="natGpBg" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#16a34a"/>
+                                    <stop offset="100%" stop-color="#0a4f0a"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="10" y="9" width="64" height="46" rx="10" fill="url(#natGpBg)" stroke="#4ade80" stroke-opacity="0.7" stroke-width="1.2"/>
+                            <circle cx="42" cy="27" r="11.5" fill="#ffffff"/>
+                            <path d="M35.5,20.5 c4.2,2.7 8.4,7.2 13,13 M48.5,20.5 c-4.2,2.7 -8.4,7.2 -13,13" stroke="#107C10" stroke-width="2.4" stroke-linecap="round"/>
+                            <text x="42" y="48" text-anchor="middle" fill="#ecfdf5" font-size="7.2" font-weight="900" font-family="sans-serif" letter-spacing="0.8">GAME PASS</text>
+                        </svg>`;
+                    case 'owned_accounts':
+                        // جهاز Xbox ذهبي + تاج حساب مملوك
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <defs>
+                                <linearGradient id="natGold" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="50%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#b45309"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Crown -->
+                            <path d="M25,24 L29,11 L42,19 L55,11 L59,24 Z" fill="url(#natGold)" stroke="#fef9c3" stroke-width="0.9"/>
+                            <circle cx="29" cy="9.5" r="2" fill="#fef08a"/>
+                            <circle cx="42" cy="8" r="2.3" fill="#fef08a"/>
+                            <circle cx="55" cy="9.5" r="2" fill="#fef08a"/>
+                            <!-- Console / Account Card -->
+                            <rect x="18" y="26" width="48" height="30" rx="6" fill="#18181b" stroke="url(#natGold)" stroke-width="1.6"/>
+                            <circle cx="42" cy="41" r="9" fill="#27200f" stroke="#fbbf24" stroke-width="1.4"/>
+                            <path d="M37,36 c3.2,2.1 6.4,5.5 10,10 M47,36 c-3.2,2.1 -6.4,5.5 -10,10" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>`;
+                    case 'misc_subs':
+                        // شاشة اشتراكات وتطبيقات رقمية طبيعية
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <rect x="10" y="9" width="64" height="40" rx="6" fill="#18181b" stroke="#64748b" stroke-width="1.2"/>
+                            <rect x="34" y="49" width="16" height="4" rx="1" fill="#475569"/>
+                            <rect x="26" y="53" width="32" height="3" rx="1.5" fill="#64748b"/>
+                            <!-- App Icons -->
+                            <rect x="16" y="15" width="15" height="13" rx="3" fill="#e11d48"/>
+                            <polygon points="22,18.5 27,21.5 22,24.5" fill="#ffffff"/>
+                            <rect x="34.5" y="15" width="15" height="13" rx="3" fill="#16a34a"/>
+                            <path d="M38.5,20.5 q3.5,-1.8 7,0 M39,23 q3,-1.2 6,0" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+                            <rect x="53" y="15" width="15" height="13" rx="3" fill="#2563eb"/>
+                            <circle cx="60.5" cy="21.5" r="3" fill="#ffffff"/>
+                            <rect x="16" y="32" width="52" height="11" rx="2.5" fill="#27272a"/>
+                            <circle cx="23" cy="37.5" r="2.2" fill="#f472b6"/>
+                            <rect x="29" y="36" width="20" height="3" rx="1.5" fill="#a1a1aa"/>
+                            <rect x="54" y="35.5" width="10" height="4" rx="2" fill="#ec4899"/>
+                        </svg>`;
+                    case 'pc':
+                        // حاسوب ألعاب PC طبيعي (شاشة + كيس قيمنق)
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <defs>
+                                <linearGradient id="natPcScreen" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#0284c7"/>
+                                    <stop offset="55%" stop-color="#4f46e5"/>
+                                    <stop offset="100%" stop-color="#f59e0b"/>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="42" cy="56" rx="32" ry="3.8" fill="#000" fill-opacity="0.4"/>
+                            <!-- Gaming Monitor -->
+                            <rect x="7" y="13" width="46" height="30" rx="3.5" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                            <rect x="10" y="16" width="40" height="24" rx="1.8" fill="url(#natPcScreen)"/>
+                            <polygon points="26,43 34,43 36,51 24,51" fill="#475569"/>
+                            <rect x="19" y="50.5" width="22" height="2.8" rx="1.4" fill="#64748b"/>
+                            <!-- PC Case Tower -->
+                            <rect x="57" y="11" width="20" height="42" rx="3" fill="#111827" stroke="#64748b" stroke-width="1.1"/>
+                            <circle cx="67" cy="21" r="4.5" fill="#090d16" stroke="#38bdf8" stroke-width="1.3"/>
+                            <circle cx="67" cy="32.5" r="4.5" fill="#090d16" stroke="#a855f7" stroke-width="1.3"/>
+                            <circle cx="67" cy="44" r="4.5" fill="#090d16" stroke="#fbbf24" stroke-width="1.3"/>
+                        </svg>`;
+                    case 'playstation':
+                        // جهاز PS5 طبيعي مع يد DualSense
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <defs>
+                                <linearGradient id="natPs5Plate" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="100%" stop-color="#cbd5e1"/>
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="42" cy="57" rx="28" ry="4" fill="#000" fill-opacity="0.45"/>
+                            <!-- PS5 Console -->
+                            <path d="M18,9 C23,7 27,8 28,13 L30,54 L19,54 Z" fill="url(#natPs5Plate)"/>
+                            <path d="M44,9 C39,7 35,8 34,13 L32,54 L43,54 Z" fill="url(#natPs5Plate)"/>
+                            <rect x="26.5" y="10.5" width="9" height="43.5" rx="2" fill="#0f172a"/>
+                            <path d="M25.8,12 L27,40 M36.2,12 L35,40" stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round"/>
+                            <rect x="16" y="53.5" width="30" height="2.2" rx="1" fill="#1e293b"/>
+                            <!-- DualSense Controller -->
+                            <g transform="translate(38,31) scale(0.75)">
+                                <path d="M10,12 C10,5 18,4 26,4 C34,4 42,5 42,12 L46,28 C47,33 41,35 37,31 L33,24 L19,24 L15,31 C11,35 5,33 6,28 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+                                <rect x="19" y="7" width="14" height="9" rx="2" fill="#0f172a"/>
+                                <path d="M19,8.5 L19,14.5 M33,8.5 L33,14.5" stroke="#38bdf8" stroke-width="1.2"/>
+                                <circle cx="19" cy="19.5" r="2.9" fill="#1e293b"/>
+                                <circle cx="33" cy="19.5" r="2.9" fill="#1e293b"/>
+                            </g>
+                        </svg>`;
+                    default:
+                        // الكل: Xbox + PS5 + PC طبيعي
+                        return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid meet" class="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]">
+                            <ellipse cx="42" cy="56" rx="32" ry="4" fill="#000" fill-opacity="0.4"/>
+                            <!-- Xbox Series X (Left) -->
+                            <rect x="9" y="16" width="16" height="36" rx="2.5" fill="#1f2937" stroke="#22c55e" stroke-width="1"/>
+                            <circle cx="17" cy="23" r="2.2" fill="#22c55e"/>
+                            <!-- PS5 (Center) -->
+                            <path d="M32,10 L40,12 L41,52 L31,52 Z" fill="#f1f5f9"/>
+                            <path d="M52,10 L44,12 L43,52 L53,52 Z" fill="#f1f5f9"/>
+                            <rect x="39" y="12" width="6" height="40" fill="#0f172a"/>
+                            <path d="M38.5,14 L39,38 M45.5,14 L45,38" stroke="#38bdf8" stroke-width="1.2"/>
+                            <!-- PC Monitor (Right) -->
+                            <rect x="56" y="21" width="21" height="18" rx="2.5" fill="#1e293b" stroke="#fbbf24" stroke-width="1"/>
+                            <rect x="58.5" y="23.5" width="16" height="13" rx="1" fill="#f59e0b" fill-opacity="0.5"/>
+                            <rect x="64" y="39" width="5" height="6" fill="#64748b"/>
+                            <rect x="60" y="45" width="13" height="2.4" rx="1" fill="#94a3b8"/>
+                        </svg>`;
+                }
+            }
+
+            function renderAdminCategoryImagesList() {
+                const container = document.getElementById('admin-category-images-list');
+                if (!container) return;
+                const allCats = [{ id: 'all', name: 'الكل (جميع الأقسام)' }].concat(CATEGORIES);
+                container.innerHTML = allCats.map(c => {
+                    const customImg = getCategoryCustomImage(c.id);
+                    return `
+                        <div class="rounded-2xl bg-obsidian border border-slate-800 p-2 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div class="h-11 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-700 bg-surface p-1 flex items-center justify-center">
+                                    ${customImg
+                                        ? `<img src="${escapeHTML(customImg)}" alt="" class="h-full w-full object-cover rounded-lg">`
+                                        : getCategoryDeviceArtworkHTML(c.id)}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-black text-white truncate">${escapeHTML(c.name)}</div>
+                                    <div class="text-[10px] font-bold ${customImg ? 'text-xbox-neon' : 'text-slate-400'}">${customImg ? 'صورة مخصصة ✓' : 'أيقونة الجهاز الافتراضية'}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input id="cat-img-input-${c.id}" type="file" accept="image/*" onchange="handleCategoryImageUpload('${c.id}', event)" class="hidden">
+                                <label for="cat-img-input-${c.id}" class="cursor-pointer rounded-xl bg-xbox-neon/15 border border-xbox-neon/45 text-xbox-neon font-black text-[10px] px-2.5 py-1.5 active:scale-95 transition-transform">
+                                    📷 رفع صورة
+                                </label>
+                                ${customImg ? `<button type="button" onclick="resetCategoryImage('${c.id}')" class="rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold text-[10px] px-2 py-1.5 active:scale-95">افتراضي</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function handleCategoryImageUpload(catId, event) {
+                const file = event && event.target && event.target.files ? event.target.files[0] : null;
+                if (!file || !file.type.startsWith('image/')) {
+                    showToast('يرجى اختيار صورة صالحة', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const img = new Image();
+                    img.onload = function () {
+                        try {
+                            const MAX_W = 420;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > MAX_W) {
+                                h = Math.round((h * MAX_W) / w);
+                                w = MAX_W;
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#090d0a';
+                            ctx.fillRect(0, 0, w, h);
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(img, 0, 0, w, h);
+
+                            const webpTest = canvas.toDataURL('image/webp', 0.84);
+                            const supportsWebp = webpTest && webpTest.startsWith('data:image/webp');
+                            const mime = supportsWebp ? 'image/webp' : 'image/jpeg';
+                            let compressed = supportsWebp ? webpTest : canvas.toDataURL('image/jpeg', 0.84);
+                            if (compressed.length > 85000) {
+                                compressed = canvas.toDataURL(mime, 0.72);
+                            }
+
+                            if (!storeSettings.categoryImages || typeof storeSettings.categoryImages !== 'object') {
+                                storeSettings.categoryImages = {};
+                            }
+                            storeSettings.categoryImages[catId] = compressed;
+                            saveSettings();
+                            renderCategoryPills();
+                            renderAdminCategoryImagesList();
+                            showToast('تم تحديث صورة القسم وحفظها أونلاين ✓');
+                        } catch (err) {
+                            showToast('تعذر معالجة الصورة', 'error');
+                        }
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                try { event.target.value = ''; } catch (e) {}
+            }
+
+            function resetCategoryImage(catId) {
+                if (storeSettings.categoryImages && storeSettings.categoryImages[catId]) {
+                    delete storeSettings.categoryImages[catId];
+                    saveSettings();
+                    renderCategoryPills();
+                    renderAdminCategoryImagesList();
+                    showToast('تمت استعادة الصورة الافتراضية للقسم ✓');
+                }
+            }
+
             function renderCategoryPills() {
                 const container = document.getElementById('category-pills');
                 if (!container) return;
@@ -6414,9 +6814,10 @@
                     const count = pill.id === 'all'
                         ? products.length
                         : products.filter(p => p.category === pill.id).length;
+                    const customImg = getCategoryCustomImage(pill.id);
 
-                    let style = 'bg-surface text-slate-300 border-slate-700/80 font-bold hover:border-slate-500';
-                    let countStyle = 'bg-obsidian text-slate-400';
+                    let style = 'bg-surface text-slate-200 border-slate-700/80 font-bold hover:border-slate-500';
+                    let countStyle = 'bg-obsidian text-slate-300';
 
                     if (isActive && pill.channel === 'telegram') {
                         style = 'bg-telegram text-white border-telegram font-black shadow-telegram';
@@ -6430,6 +6831,12 @@
                     } else if (isActive && pill.id === 'pc') {
                         style = 'bg-amber-400 text-obsidian border-amber-300 font-black shadow-gold';
                         countStyle = 'bg-obsidian/20 text-obsidian';
+                    } else if (isActive && pill.id === 'misc_subs') {
+                        style = 'bg-pink-500 text-white border-pink-400 font-black shadow-lg';
+                        countStyle = 'bg-obsidian/25 text-white';
+                    } else if (isActive && pill.id === 'shared_two') {
+                        style = 'bg-violet-500 text-white border-violet-400 font-black shadow-lg';
+                        countStyle = 'bg-obsidian/25 text-white';
                     } else if (isActive) {
                         style = 'bg-xbox-neon text-obsidian border-xbox-neon font-black shadow-xbox';
                         countStyle = 'bg-obsidian/20 text-obsidian';
@@ -6445,12 +6852,22 @@
                     } else if (pill.id === 'pc') {
                         style = 'bg-surface text-amber-300 border-amber-500/45 font-bold hover:border-amber-400';
                         countStyle = 'bg-amber-500/15 text-amber-300';
+                    } else if (pill.id === 'shared_two') {
+                        style = 'bg-surface text-violet-300 border-violet-500/45 font-bold hover:border-violet-400';
+                        countStyle = 'bg-violet-500/15 text-violet-300';
+                    } else if (pill.id === 'misc_subs') {
+                        style = 'bg-surface text-pink-300 border-pink-500/45 font-bold hover:border-pink-400';
+                        countStyle = 'bg-pink-500/15 text-pink-300';
                     }
 
+                    const iconContent = customImg
+                        ? `<img src="${escapeHTML(customImg)}" alt="${escapeHTML(pill.name)}" loading="lazy" decoding="async" class="h-11 w-14 rounded-xl object-cover border border-white/15 shadow-sm">`
+                        : `<div class="h-11 w-14 flex items-center justify-center">${getCategoryDeviceArtworkHTML(pill.id)}</div>`;
+
                     return `
-                        <button onclick="selectCategory('${pill.id}')" class="relative rounded-2xl border p-2.5 min-h-[86px] transition-all active:scale-95 flex flex-col items-center justify-center text-center gap-1.5 shadow-sm ${style}">
+                        <button onclick="selectCategory('${pill.id}')" class="relative rounded-2xl border p-2 min-h-[94px] transition-all active:scale-95 flex flex-col items-center justify-center text-center gap-1.5 shadow-sm ${style}">
                             <span class="absolute top-1.5 left-1.5 rounded-full px-1.5 py-0.5 text-[9px] leading-none font-black ${countStyle}">${count}</span>
-                            <span class="text-2xl leading-none">${pill.icon}</span>
+                            ${iconContent}
                             <span class="text-[11px] leading-tight line-clamp-2">${pill.name}</span>
                         </button>
                     `;
@@ -6534,13 +6951,15 @@
                         ? 'bg-telegram text-white'
                         : (safeBadge === 'جديد' ? 'bg-sky-500 text-white' : 'bg-xbox-neon text-obsidian');
 
+                const methodWaDisp = formatWhatsAppDisplay(storeSettings.sharedMethodWhatsapp || DEFAULT_SETTINGS.sharedMethodWhatsapp);
+                const tgUserDisp = '@' + cleanTelegramUser(storeSettings.telegramUsername);
                 const channelPill = isTg
-                    ? '<span class="inline-flex items-center gap-1 rounded-full bg-telegram/20 border border-telegram/40 px-2 py-0.5 text-[10px] font-black text-telegram-light">تليكرام فقط (@Satans04)</span>'
+                    ? `<span class="inline-flex items-center gap-1 rounded-full bg-telegram/20 border border-telegram/40 px-2 py-0.5 text-[10px] font-black text-telegram-light">✈️ ${escapeHTML(tgUserDisp)}</span> <span class="inline-flex items-center gap-1 rounded-full bg-xbox-neon/15 border border-xbox-neon/35 px-2 py-0.5 text-[10px] font-black text-xbox-neon" dir="ltr">💬 ${escapeHTML(methodWaDisp)}</span>`
                     : '<span class="inline-flex items-center gap-1 rounded-full bg-xbox-neon/15 border border-xbox-neon/35 px-2 py-0.5 text-[10px] font-black text-xbox-neon">واتساب فقط</span>';
 
                 const orderBtn = isTg
-                    ? `<button onclick="event.stopPropagation(); openInstantCheckout('${product.id}')" class="col-span-3 rounded-2xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 shadow-telegram active:scale-95 transition-transform">
-                            <span>اطلب عبر تليكرام</span>
+                    ? `<button onclick="event.stopPropagation(); openInstantCheckout('${product.id}')" class="col-span-3 rounded-2xl bg-gradient-to-r from-telegram-dark via-telegram to-xbox-neon text-white font-black text-[11px] py-2.5 px-2.5 flex items-center justify-center gap-1 shadow-telegram active:scale-95 transition-transform">
+                            <span>اطلب (تليكرام / واتساب)</span>
                        </button>`
                     : `<button onclick="event.stopPropagation(); openInstantCheckout('${product.id}')" class="col-span-3 rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 shadow-xbox active:scale-95 transition-transform">
                             <span>اطلب الآن</span>
@@ -6654,7 +7073,7 @@
                 const priceColor = isTg ? 'text-telegram-light' : isOwned ? 'text-gold-light' : 'text-xbox-neon';
 
                 const orderBtn = isTg
-                    ? `<button onclick="event.stopPropagation(); openInstantCheckout('${product.id}')" class="flex-1 rounded-xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-[10px] py-2 px-1.5 active:scale-95 transition-transform truncate">اطلب تليكرام</button>`
+                    ? `<button onclick="event.stopPropagation(); openInstantCheckout('${product.id}')" class="flex-1 rounded-xl bg-gradient-to-r from-telegram-dark via-telegram to-xbox-neon text-white font-black text-[10px] py-2 px-1.5 active:scale-95 transition-transform truncate">اطلب الآن</button>`
                     : `<button onclick="event.stopPropagation(); openInstantCheckout('${product.id}')" class="flex-1 rounded-xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-[10px] py-2 px-1.5 active:scale-95 transition-transform truncate">اطلب الآن</button>`;
 
                 return `
@@ -6914,7 +7333,7 @@
                         <div class="space-y-2">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 ${isTg
-                                    ? '<span class="rounded-full bg-telegram/20 border border-telegram/40 px-2.5 py-0.5 text-[10px] font-black text-telegram-light">✈️ الإرسال عبر تليكرام @' + escapeHTML(cleanTelegramUser(storeSettings.telegramUsername)) + '</span>'
+                                    ? '<span class="rounded-full bg-telegram/20 border border-telegram/40 px-2.5 py-0.5 text-[10px] font-black text-telegram-light">✈️ تليكرام @' + escapeHTML(cleanTelegramUser(storeSettings.telegramUsername)) + '</span><span class="rounded-full bg-xbox-neon/15 border border-xbox-neon/40 px-2.5 py-0.5 text-[10px] font-black text-xbox-neon">💬 واتساب <span dir="ltr">' + escapeHTML(formatWhatsAppDisplay(storeSettings.sharedMethodWhatsapp || DEFAULT_SETTINGS.sharedMethodWhatsapp)) + '</span></span>'
                                     : '<span class="rounded-full bg-xbox-neon/15 border border-xbox-neon/35 px-2.5 py-0.5 text-[10px] font-black text-xbox-neon">💬 الإرسال عبر واتساب ' + escapeHTML(formatWhatsAppDisplay(storeSettings.whatsappNumber)) + '</span>'}
                                 ${product.badge ? `<span class="rounded-full bg-gold/20 border border-gold/40 px-2.5 py-0.5 text-[10px] font-black text-gold-light">${escapeHTML(product.badge)}</span>` : ''}
                                 ${hasDiscount && discountPct >= 5 ? `<span class="rounded-full bg-rose-600 text-white px-2 py-0.5 text-[10px] font-black">خصم ${discountPct}%</span>` : ''}
@@ -6969,21 +7388,60 @@
                                 </div>
                             </div>
                         </div>
+
+                        ${product.category === 'shared_method' ? `
+                            <div class="rounded-3xl bg-gradient-to-b from-amber-500/15 via-obsidian to-obsidian border-2 border-amber-500/55 p-3.5 space-y-2.5">
+                                <div class="text-center space-y-1 border-b border-amber-500/25 pb-2">
+                                    <div class="inline-block rounded-full bg-telegram/20 border border-telegram/45 px-2.5 py-0.5 text-[10px] font-black text-telegram-light">
+                                        حسابات متجر ضمان سنة بس دائمي
+                                    </div>
+                                    <h4 class="text-xs font-black text-amber-300">⚠️ شروط وضمان الحساب المشترك ⚠️</h4>
+                                </div>
+                                <div class="rounded-2xl bg-rose-500/15 border border-rose-500/45 p-2.5 text-[11px] font-black text-rose-300 leading-relaxed">
+                                    🚨 تنبيه: ممنوع تسوي حساب رئيسي؛ في حال سويت يظهر جهازك مع رقم سريال واسحب منك بدون ارجاع مبلغ.
+                                </div>
+                                <div class="space-y-1.5 text-[11px] text-slate-200 leading-relaxed font-semibold">
+                                    <p><strong class="text-amber-300">1-</strong> حساب دائمي بس ضمان سنة</p>
+                                    <p><strong class="text-amber-300">2-</strong> ضمان شهر للحساب في حال تعطل حساب</p>
+                                    <p><strong class="text-amber-300">3-</strong> تسوي طريقة تشغيل كلما تطفي الجهاز، الطرق مجربة وشغالة، ولا يوجد ارجاع أو تبديل في حال ما كدرت تشغل (قرر قبل الشراء)</p>
+                                    <p><strong class="text-amber-300">5-</strong> حساب قانوني ورسمي ومشتراة بفلوسنا، وغير مضر للجهاز ولا لحساباتك الأساسية، ولا أعطي ضمان بهذا الموضوع نهائياً.</p>
+                                    <p><strong class="text-amber-300">6-</strong> لاتحذف حسابك الي مشتري منه (تلي، واتساب، أو ماسنجر). يسقط ضمانك في حال حذف</p>
+                                    <p><strong class="text-amber-300">7-</strong> في حال انحذف حساب بالغلط او تفرمت جهازك لايمكن ارجاع حساب يكون دفع نص مبلغ</p>
+                                    <p><strong class="text-amber-300">9-</strong> لازم تدخل للحساب كل 14 يوم (حتى لو ماتلعب) في حال نسيان وطلب رمز تدفع نص مبلغ حتى ترجع</p>
+                                    <p><strong class="text-amber-300">10-</strong> يوجد كروب خاص للمشتركين للحل مشاكل</p>
+                                    <p><strong class="text-amber-300">11-</strong> في حال توقف طريقة من قبل شركة اكس بوكس لايمكن بهذا حاله مطالبة بارجاع مبلغ</p>
+                                    <p><strong class="text-amber-300">12-</strong> بعد بيع اكس بوكس لايمكن نقل حساب نهائيا</p>
+                                </div>
+                                <div class="rounded-xl bg-xbox-neon/10 border border-xbox-neon/35 px-3 py-2 text-center text-[11px] font-black text-xbox-neon">
+                                    ✓ في حال الشراء فإنك توافق على هذه الشروط.
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
 
-                footerEl.innerHTML = `
+                footerEl.innerHTML = isTg ? `
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="closeProductDetails(); openInstantCheckout('${product.id}')" class="rounded-2xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-xs py-3 px-2.5 shadow-telegram active:scale-95 transition-transform">
+                                ✈️ اطلب الآن (تليكرام)
+                            </button>
+                            <button onclick="closeProductDetails(); openInstantCheckout('${product.id}')" class="rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3 px-2.5 shadow-xbox active:scale-95 transition-transform">
+                                💬 اطلب الآن (واتساب)
+                            </button>
+                        </div>
+                        <button onclick="addToCart('${product.id}'); closeProductDetails();" class="w-full rounded-2xl bg-surface border border-slate-700 hover:border-xbox-neon text-white font-black text-xs py-3 px-3 active:scale-95 transition-all">
+                            + أضف للسلة
+                        </button>
+                    </div>
+                ` : `
                     <div class="grid grid-cols-5 gap-2">
                         <button onclick="addToCart('${product.id}'); closeProductDetails();" class="col-span-2 rounded-2xl bg-surface border border-slate-700 hover:border-xbox-neon text-white font-black text-xs py-3.5 px-2 active:scale-95 transition-all">
                             + أضف للسلة
                         </button>
-                        ${isTg
-                            ? `<button onclick="closeProductDetails(); openInstantCheckout('${product.id}')" class="col-span-3 rounded-2xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-xs py-3.5 px-3 shadow-telegram active:scale-95 transition-transform">
-                                    اطلب الآن (تليكرام)
-                               </button>`
-                            : `<button onclick="closeProductDetails(); openInstantCheckout('${product.id}')" class="col-span-3 rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3.5 px-3 shadow-xbox active:scale-95 transition-transform">
-                                    اطلب الآن (واتساب)
-                               </button>`}
+                        <button onclick="closeProductDetails(); openInstantCheckout('${product.id}')" class="col-span-3 rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3.5 px-3 shadow-xbox active:scale-95 transition-transform">
+                            اطلب الآن (واتساب)
+                        </button>
                     </div>
                 `;
 
@@ -7038,6 +7496,28 @@
                 }
             }
 
+            let sharedMethodTermsAgreed = false;
+
+            function openSharedMethodTermsPopup(productTitle) {
+                const modal = document.getElementById('shared-method-terms-modal');
+                const nameEl = document.getElementById('shared-method-modal-product-name');
+                if (nameEl) nameEl.textContent = productTitle ? ('✓ تمت إضافة: ' + productTitle + ' إلى السلة') : '';
+                if (modal) modal.classList.remove('hidden');
+            }
+
+            function confirmSharedMethodTermsPopup(goToCart) {
+                sharedMethodTermsAgreed = true;
+                const cb = document.getElementById('shared-method-agree-checkbox');
+                if (cb) cb.checked = true;
+                const modal = document.getElementById('shared-method-terms-modal');
+                if (modal) modal.classList.add('hidden');
+                if (goToCart) {
+                    openCartModal();
+                } else {
+                    showToast('تمت الموافقة على شروط الحساب المشترك ✓', 'telegram');
+                }
+            }
+
             function addToCart(productId) {
                 const p = products.find(item => item.id === productId);
                 if (!p) return;
@@ -7046,7 +7526,11 @@
                 else cart.push({ productId, quantity: 1 });
                 saveCart();
                 updateCartBadges();
-                showToast(`تمت إضافة "${p.title}" إلى السلة`, getProductChannel(p) === 'telegram' ? 'telegram' : 'success');
+                if (p.category === 'shared_method') {
+                    openSharedMethodTermsPopup(p.title);
+                } else {
+                    showToast(`تمت إضافة "${p.title}" إلى السلة`, getProductChannel(p) === 'telegram' ? 'telegram' : 'success');
+                }
             }
 
             function updateCartQty(productId, delta) {
@@ -7296,6 +7780,9 @@
                 const isMixed = waEntries.length > 0 && tgEntries.length > 0;
 
                 document.getElementById('checkout-mixed-notice').classList.toggle('hidden', !isMixed);
+                const hasSharedMethod = entries.some(e => e.product && e.product.category === 'shared_method');
+                const sharedTermsEl = document.getElementById('checkout-shared-method-terms');
+                if (sharedTermsEl) sharedTermsEl.classList.toggle('hidden', !hasSharedMethod);
 
                 const listEl = document.getElementById('checkout-items-list');
                 listEl.innerHTML = entries.map(({ product, quantity }) => {
@@ -7312,7 +7799,7 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
                                     <span class="inline-block rounded-full border px-2 text-[9px] font-bold ${cat.badgeClass}">${getProductCategoryDisplayLabel(product, cat)}</span>
-                                    <span class="text-[9px] font-black ${isTg ? 'text-telegram-light' : 'text-xbox-neon'}">${isTg ? 'تليكرام @Satans04' : 'واتساب'}</span>
+                                    <span class="text-[9px] font-black ${isTg ? 'text-telegram-light' : 'text-xbox-neon'}">${isTg ? ('تليكرام @' + escapeHTML(cleanTelegramUser(storeSettings.telegramUsername)) + ' • واتساب ' + escapeHTML(formatWhatsAppDisplay(storeSettings.sharedMethodWhatsapp || DEFAULT_SETTINGS.sharedMethodWhatsapp))) : 'واتساب'}</span>
                                 </div>
                                 <h4 class="text-xs font-black text-white truncate">${escapeHTML(product.title)}</h4>
                                 <div class="text-xs font-black ${isTg ? 'text-telegram-light' : 'text-xbox-neon'} mt-0.5">${formatPrice(sub)}</div>
@@ -7697,6 +8184,15 @@
                     showToast('لا توجد منتجات في هذا القسم', 'error');
                     return;
                 }
+                if (targetEntries.some(e => e.product && e.product.category === 'shared_method')) {
+                    const agreeCb = document.getElementById('shared-method-agree-checkbox');
+                    if (agreeCb && !agreeCb.checked) {
+                        const termsBox = document.getElementById('checkout-shared-method-terms');
+                        if (termsBox) termsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        showToast('يرجى الموافقة على شروط الحساب المشترك أولاً', 'error');
+                        return;
+                    }
+                }
 
                 const paymentKey = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'master';
                 const payInfo = getPaymentMethodInfo(paymentKey);
@@ -7852,6 +8348,15 @@
                     showToast('السلة فارغة حالياً', 'error');
                     return;
                 }
+                if (allEntries.some(e => e.product && e.product.category === 'shared_method')) {
+                    const agreeCb = document.getElementById('shared-method-agree-checkbox');
+                    if (agreeCb && !agreeCb.checked) {
+                        const termsBox = document.getElementById('checkout-shared-method-terms');
+                        if (termsBox) termsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        showToast('يرجى الموافقة على شروط الحساب المشترك أولاً', 'error');
+                        return;
+                    }
+                }
 
                 const payInfo = getPaymentMethodInfo('asia');
                 const device = document.querySelector('input[name="consoleType"]:checked')?.value || 'Xbox Series X';
@@ -7979,7 +8484,8 @@
                 const bodyEl = document.getElementById('receipt-details-body');
                 const actionsEl = document.getElementById('receipt-action-buttons');
                 const isTg = order.channel === 'telegram';
-                const waDisp = formatWhatsAppDisplay(storeSettings.whatsappNumber);
+                const isMethodOrder = Boolean(order.isSharedMethod || order.channel === 'telegram' || order.channel === 'whatsapp_method' || (order.items || []).some(it => it.categoryId === 'shared_method' || String(it.categoryName || '').includes('طريقة تشغيل')));
+                const waDisp = formatWhatsAppDisplay(getOrderWhatsAppNumber(order));
                 const tgDisp = '@' + cleanTelegramUser(storeSettings.telegramUsername);
 
                 const itemsHTML = order.items.map(it => `
@@ -8053,10 +8559,15 @@
                     </div>
                 `;
 
-                const directChannelBtn = isTg
-                    ? `<button onclick="launchReceiptTelegram()" class="w-full rounded-2xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-xs py-3.5 px-4 shadow-telegram active:scale-95 transition-transform">
-                            ✈️ فتح محادثة تليكرام مباشرة (${escapeHTML(tgDisp)})
-                       </button>`
+                const directChannelBtn = isMethodOrder
+                    ? `<div class="grid grid-cols-1 gap-2">
+                            <button onclick="launchReceiptTelegram()" class="w-full rounded-2xl bg-gradient-to-r from-telegram-dark to-telegram text-white font-black text-xs py-3 px-4 shadow-telegram active:scale-95 transition-transform">
+                                ✈️ إرسال عبر تليكرام (${escapeHTML(tgDisp)})
+                            </button>
+                            <button onclick="launchReceiptWhatsApp()" class="w-full rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3 px-4 shadow-xbox active:scale-95 transition-transform">
+                                💬 إرسال عبر واتساب (${escapeHTML(waDisp)})
+                            </button>
+                       </div>`
                     : `<button onclick="launchReceiptWhatsApp()" class="w-full rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3.5 px-4 shadow-xbox active:scale-95 transition-transform">
                             💬 فتح محادثة واتساب مباشرة (${escapeHTML(waDisp)})
                        </button>`;
@@ -8918,7 +9429,7 @@
 
                 if (tabName === 'orders') renderAdminOrdersList();
                 if (tabName === 'prices') renderAdminPricesList();
-                if (tabName === 'settings') syncContactAndPaymentDisplays();
+                if (tabName === 'settings') { syncContactAndPaymentDisplays(); renderAdminCategoryImagesList(); }
             }
 
             /**
@@ -10009,6 +10520,8 @@
                 selectPcSubCategory,
                 selectGamepassSubCategory,
                 selectPlaystationSubCategory,
+                handleCategoryImageUpload,
+                resetCategoryImage,
                 toggleFormPcSubcategoryField,
                 updateQuickSubCategoryUI,
                 setProductSort,
@@ -10022,6 +10535,7 @@
                 closeProductDetails,
                 editProductFromDetails,
                 addToCart,
+                confirmSharedMethodTermsPopup,
                 updateCartQty,
                 clearCart,
                 openCartModal,
