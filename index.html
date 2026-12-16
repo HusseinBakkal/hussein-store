@@ -1735,6 +1735,7 @@
                                     <option value="misc_subs">اشتراكات متنوعة — (واتساب 07717164455 فقط)</option>
                                     <option value="pc">قسم PC — (واتساب 07717164455 فقط)</option>
                                     <option value="playstation">قسم PlayStation — (واتساب 07717164455 فقط)</option>
+                                    <option value="rentals">تأجير ألعاب Xbox-PS — (واتساب 07717164455 فقط)</option>
                                 </select>
                             </div>
 
@@ -2824,6 +2825,15 @@
                     badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
                     fallbackGradient: 'from-blue-900 via-[#0d1930] to-obsidian',
                     accentHex: '#3b82f6'
+                },
+                {
+                    id: 'rentals',
+                    name: 'تأجير ألعاب Xbox-PS',
+                    icon: '⏳',
+                    channel: 'whatsapp',
+                    badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-400/45',
+                    fallbackGradient: 'from-teal-900 via-[#0b2324] to-obsidian',
+                    accentHex: '#2dd4bf'
                 }
             ];
 
@@ -3086,6 +3096,38 @@
                     themeGradient: 'from-amber-700 via-[#15281a] to-obsidian',
                     accentHex: '#fcd34d',
                     artTag: 'OWNED ACCOUNT • 3 GAMES'
+                },
+
+                // 8) تأجير ألعاب Xbox-PS (واتساب فقط)
+                {
+                    id: 'prod_rent_fc26_xbox_ps',
+                    category: 'rentals',
+                    title: 'تأجير EA Sports FC 26 (أسبوع / شهر) - Xbox & PS',
+                    price: 15000,
+                    oldPrice: 20000,
+                    badge: 'تأجير',
+                    description: 'خدمة تأجير لعبة EA Sports FC 26 لأجهزة Xbox و PlayStation بمرونة عالية، مناسبة للتختيم أو اللعب لفترة محددة بسعر اقتصادي.',
+                    platform: 'Xbox Series X|S • Xbox One • PS5 • PS4',
+                    deliveryType: 'تأجير رسمي وسريع عبر واتساب المتجر • دعم كامل طوال فترة التأجير',
+                    imageUrl: '',
+                    themeGradient: 'from-teal-800 via-emerald-950 to-obsidian',
+                    accentHex: '#2dd4bf',
+                    artTag: 'RENTAL • XBOX & PS'
+                },
+                {
+                    id: 'prod_rent_gtavi_xbox_ps',
+                    category: 'rentals',
+                    title: 'تأجير GTA VI (أسبوع / أسبوعين) - Xbox & PS',
+                    price: 20000,
+                    oldPrice: null,
+                    badge: 'تأجير',
+                    description: 'تأجير لعبة Grand Theft Auto VI على Xbox و PlayStation مع تعليمات تشغيل واضحة وتواصل مباشر عبر واتساب.',
+                    platform: 'Xbox Series X|S • PS5',
+                    deliveryType: 'تسليم فوري عبر واتساب المتجر • ضمان طوال مدة التأجير',
+                    imageUrl: '',
+                    themeGradient: 'from-cyan-900 via-teal-950 to-obsidian',
+                    accentHex: '#38bdf8',
+                    artTag: 'RENTAL • NEXT-GEN'
                 }
             ];
 
@@ -6830,6 +6872,9 @@
                         countStyle = 'bg-obsidian/25 text-white';
                     } else if (isActive && pill.id === 'pc') {
                         style = 'bg-amber-400 text-obsidian border-amber-300 font-black shadow-gold';
+                        countStyle = 'bg-obsidian/20 text-obsidian';
+                    } else if (isActive && pill.id === 'rentals') {
+                        style = 'bg-teal-400 text-obsidian border-teal-300 font-black shadow-lg';
                         countStyle = 'bg-obsidian/20 text-obsidian';
                     } else if (isActive && pill.id === 'misc_subs') {
                         style = 'bg-pink-500 text-white border-pink-400 font-black shadow-lg';
