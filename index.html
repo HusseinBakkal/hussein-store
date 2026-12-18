@@ -491,7 +491,7 @@
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
-                    <span id="header-notif-dot" class="hidden absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-rose-500 border-2 border-obsidian pulse-badge"></span>
+                    <span id="header-notif-dot" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center border-2 border-obsidian pulse-badge">0</span>
                 </button>
                 <!-- زر طرق الدفع -->
                 <button onclick="openPaymentModal()" title="طرق الدفع وأرقام التحويل" class="flex h-10 items-center gap-1 rounded-2xl bg-surface border border-gold/40 px-2.5 text-[11px] font-black text-gold-light hover:bg-gold/15 active:scale-95 transition-all">
@@ -2634,6 +2634,48 @@
             </div>
         </div>
 
+        <!-- نافذة مركز الإشعارات والعروض (Notifications Center Modal) -->
+        <!-- =================================================================== -->
+        <div id="notifications-modal" class="hidden fixed inset-0 z-[66] flex items-end sm:items-center justify-center bg-black/90">
+            <div class="sheet-slide w-full max-w-md max-h-[90vh] rounded-t-3xl sm:rounded-3xl bg-surface border-t sm:border border-xbox-neon/45 flex flex-col overflow-hidden shadow-2xl">
+                <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2 bg-obsidian/85">
+                    <div>
+                        <h3 class="text-base font-black text-white flex items-center gap-2">
+                            <span>🔔 الإشعارات والعروض الجديدة</span>
+                            <span id="notif-modal-unread-badge" class="hidden rounded-full bg-rose-600 text-white px-2 py-0.5 text-[10px] font-black">0</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">المنتجات الجديدة، تخفيضات الأسعار، وأكواد الخصم</p>
+                    </div>
+                    <button type="button" onclick="closeNotificationsModal()" class="p-2 rounded-xl bg-surface border border-slate-700 text-slate-400 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- شريط تفعيل إشعارات الجهاز -->
+                <div id="notif-permission-bar" class="hidden px-4 py-2.5 bg-xbox-neon/10 border-b border-xbox-neon/30 flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold text-xbox-neon leading-snug">
+                        فعّل إشعارات الجهاز لتصلك التخفيضات والمنتجات الجديدة فوراً
+                    </div>
+                    <button type="button" onclick="requestDeviceNotificationPermission()" class="shrink-0 rounded-xl bg-xbox-neon text-obsidian font-black text-[11px] px-3 py-1.5 active:scale-95 transition-transform">
+                        تفعيل 🔔
+                    </button>
+                </div>
+
+                <div id="notifications-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+                <div class="p-3.5 border-t border-slate-800 bg-obsidian/95 grid grid-cols-2 gap-2">
+                    <button type="button" onclick="markAllNotificationsRead()" class="rounded-2xl bg-xbox-neon/15 border border-xbox-neon/45 text-xbox-neon font-black text-xs py-3 active:scale-95 transition-transform">
+                        تحديد الكل كمقروء ✓
+                    </button>
+                    <button type="button" onclick="closeNotificationsModal()" class="rounded-2xl bg-surface border border-slate-700 text-white font-black text-xs py-3 active:scale-95 transition-transform">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- نافذة التأكيد المخصصة (Custom Confirm Modal) -->
         <!-- =================================================================== -->
         <div id="confirm-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
@@ -2667,7 +2709,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openLatestNewProduct(); hideFloatingPriceAlert();" class="rounded-xl bg-gold text-obsidian font-black text-[11px] px-3 py-2 active:scale-95">عرض</button>
+                    <button type="button" id="floating-alert-action-btn" onclick="openLatestNewProduct(); hideFloatingPriceAlert();" class="rounded-xl bg-gold text-obsidian font-black text-[11px] px-3 py-2 active:scale-95">عرض</button>
                     <button type="button" onclick="hideFloatingPriceAlert()" aria-label="إغلاق" class="p-1.5 rounded-xl bg-obsidian/80 border border-slate-700 text-slate-300 hover:text-white">✕</button>
                 </div>
             </div>
@@ -2710,6 +2752,8 @@
                 seenProductIds: 'hussein_issa_xbox_seen_product_ids_v1',
                 seenProductPrices: 'hussein_issa_xbox_seen_product_prices_v1',
                 seenPriceAlertId: 'hussein_issa_xbox_seen_price_alert_id_v1',
+                readAlertIds: 'hussein_issa_xbox_read_alert_ids_v2',
+                poppedAlertIds: 'hussein_issa_xbox_popped_alert_ids_v2',
                 products: 'hussein_issa_xbox_products_v6',
                 settings: 'hussein_issa_xbox_settings_v6',
                 orders: 'hussein_issa_xbox_orders_v6',
@@ -2750,7 +2794,9 @@
                 cloudinaryCloudName: '',
                 cloudinaryUploadPreset: '',
                 coupons: [],
-                categoryImages: {}
+                categoryImages: {},
+                storeAlerts: [],
+                lastAlertAt: 0
             };
 
             /**
@@ -3307,9 +3353,12 @@
                     }
                 } catch (e) {}
 
-                if ((getSeenProductIdsSet() === null || getSeenProductPricesMap() === null) && products.length > 0) {
-                    markAllCurrentProductsSeen();
-                }
+                try {
+                    const hasStoredProducts = Boolean(localStorage.getItem(STORAGE_KEYS.products));
+                    if (hasStoredProducts && (getSeenProductIdsSet() === null || getSeenProductPricesMap() === null) && products.length > 0) {
+                        markAllCurrentProductsSeen();
+                    }
+                } catch (e) {}
             }
 
             function saveCurrentCustomer() {
@@ -3640,6 +3689,9 @@
 
 
             let latestArrivedProduct = null;
+            let latestArrivedAlert = null;
+            let firebaseAlertsEventSource = null;
+            let lastStreamAlertAt = 0;
 
             function getSeenProductIdsSet() {
                 try {
@@ -3667,10 +3719,231 @@
                     localStorage.setItem(STORAGE_KEYS.seenProductIds, JSON.stringify(ids));
                     const priceMap = {};
                     (products || []).forEach(p => {
-                        if (p && p.id) priceMap[p.id] = Number(p.price) || 0;
+                        if (p && p.id) {
+                            priceMap[p.id] = {
+                                price: Number(p.price) || 0,
+                                oldPrice: Number(p.oldPrice) || 0
+                            };
+                        }
                     });
                     localStorage.setItem(STORAGE_KEYS.seenProductPrices, JSON.stringify(priceMap));
                 } catch (e) {}
+            }
+
+            function getStoredIdSet(storageKey) {
+                try {
+                    const raw = localStorage.getItem(storageKey);
+                    const arr = raw ? JSON.parse(raw) : [];
+                    return new Set(Array.isArray(arr) ? arr : []);
+                } catch (e) {
+                    return new Set();
+                }
+            }
+
+            function addIdsToStoredSet(storageKey, ids) {
+                try {
+                    const s = getStoredIdSet(storageKey);
+                    (Array.isArray(ids) ? ids : [ids]).forEach(id => {
+                        if (id) s.add(String(id));
+                    });
+                    const trimmed = Array.from(s).slice(-120);
+                    localStorage.setItem(storageKey, JSON.stringify(trimmed));
+                } catch (e) {}
+            }
+
+            function getReadAlertIdsSet() {
+                return getStoredIdSet(STORAGE_KEYS.readAlertIds);
+            }
+
+            function markAlertIdsRead(ids) {
+                addIdsToStoredSet(STORAGE_KEYS.readAlertIds, ids);
+                updateHeaderNotifBadge();
+            }
+
+            function getPoppedAlertIdsSet() {
+                return getStoredIdSet(STORAGE_KEYS.poppedAlertIds);
+            }
+
+            function markAlertIdsPopped(ids) {
+                addIdsToStoredSet(STORAGE_KEYS.poppedAlertIds, ids);
+            }
+
+            function getStoreAlertsList() {
+                const raw = storeSettings && storeSettings.storeAlerts;
+                let list = [];
+                if (Array.isArray(raw)) {
+                    list = raw.filter(a => a && typeof a === 'object' && a.id);
+                } else if (raw && typeof raw === 'object') {
+                    list = Object.values(raw).filter(a => a && typeof a === 'object' && a.id);
+                }
+                const legacy = storeSettings && storeSettings.lastPriceAlert;
+                if (legacy && legacy.id && legacy.productId && !list.some(a => a.id === legacy.id)) {
+                    const oldP = Number(legacy.oldPrice) || 0;
+                    const newP = Number(legacy.newPrice) || 0;
+                    list.push({
+                        id: legacy.id,
+                        type: (oldP > 0 && newP < oldP) ? 'price_drop' : 'price_change',
+                        productId: legacy.productId,
+                        title: legacy.title || '',
+                        category: legacy.category || 'buy',
+                        oldPrice: oldP,
+                        newPrice: newP,
+                        totalChangedCount: Math.max(1, Number(legacy.totalChangedCount) || 1),
+                        createdAt: Number(legacy.createdAt) || Date.now()
+                    });
+                }
+                const cutoff = Date.now() - (14 * 86400000);
+                return list
+                    .filter(a => !a.createdAt || Number(a.createdAt) >= cutoff)
+                    .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
+                    .slice(0, 25);
+            }
+
+            function createStoreAlertObject(payload) {
+                return {
+                    id: 'al_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    type: payload.type || 'new_product',
+                    productId: payload.productId || '',
+                    title: String(payload.title || '').trim(),
+                    category: payload.category || 'buy',
+                    oldPrice: Number(payload.oldPrice) || 0,
+                    newPrice: Number(payload.newPrice) || 0,
+                    couponCode: String(payload.couponCode || '').trim(),
+                    couponLabel: String(payload.couponLabel || '').trim(),
+                    scopeLabel: String(payload.scopeLabel || '').trim(),
+                    totalChangedCount: Math.max(1, Number(payload.totalChangedCount) || 1),
+                    createdAt: Date.now()
+                };
+            }
+
+            function queueStoreAlertsIntoSettings(alertsInput, markLocalSeen) {
+                const items = (Array.isArray(alertsInput) ? alertsInput : [alertsInput]).filter(a => a && a.id);
+                if (items.length === 0) return;
+
+                const existing = getStoreAlertsList();
+                const merged = items.concat(existing.filter(e => !items.some(n => n.id === e.id))).slice(0, 25);
+                storeSettings.storeAlerts = merged;
+                storeSettings.lastAlertAt = Date.now();
+                lastStreamAlertAt = storeSettings.lastAlertAt;
+
+                const priceItem = items.find(a => a.type === 'price_drop' || a.type === 'price_change' || a.type === 'discount_offer');
+                if (priceItem) {
+                    storeSettings.lastPriceAlert = {
+                        id: priceItem.id,
+                        productId: priceItem.productId,
+                        title: priceItem.title,
+                        oldPrice: priceItem.oldPrice,
+                        newPrice: priceItem.newPrice,
+                        category: priceItem.category,
+                        totalChangedCount: priceItem.totalChangedCount || 1,
+                        createdAt: priceItem.createdAt
+                    };
+                    setSeenPriceAlertId(priceItem.id);
+                }
+
+                if (markLocalSeen) {
+                    const ids = items.map(a => a.id);
+                    markAlertIdsPopped(ids);
+                    markAlertIdsRead(ids);
+                }
+            }
+
+            function formatRelativeArabicTime(ts) {
+                const diffSec = Math.max(0, Math.floor((Date.now() - (Number(ts) || 0)) / 1000));
+                if (diffSec < 60) return 'الآن';
+                const mins = Math.floor(diffSec / 60);
+                if (mins < 60) return mins === 1 ? 'قبل دقيقة' : (mins === 2 ? 'قبل دقيقتين' : `قبل ${mins} دقيقة`);
+                const hrs = Math.floor(mins / 60);
+                if (hrs < 24) return hrs === 1 ? 'قبل ساعة' : (hrs === 2 ? 'قبل ساعتين' : `قبل ${hrs} ساعة`);
+                const days = Math.floor(hrs / 24);
+                return days === 1 ? 'أمس' : (days === 2 ? 'منذ يومين' : `منذ ${days} أيام`);
+            }
+
+            function formatAlertDisplay(alertObj) {
+                const type = alertObj.type || 'new_product';
+                const extraCnt = Math.max(1, Number(alertObj.totalChangedCount) || 1);
+                const extraTxt = extraCnt > 1 ? ` (+${extraCnt - 1} أخرى)` : '';
+                const prod = alertObj.productId ? products.find(p => p && p.id === alertObj.productId) : null;
+                const cat = getCategoryById((prod && prod.category) || alertObj.category || 'buy');
+                const oldP = Number(alertObj.oldPrice) || 0;
+                const newP = Number(alertObj.newPrice) || (prod ? Number(prod.price) || 0 : 0);
+
+                if (type === 'coupon') {
+                    const scope = alertObj.scopeLabel ? ` • ${alertObj.scopeLabel}` : '';
+                    return {
+                        icon: '🎟️',
+                        label: '🎟️ كود خصم جديد متاح الآن!',
+                        title: `كود الخصم: ${alertObj.couponCode || alertObj.title}`,
+                        meta: `${alertObj.couponLabel || 'تخفيض خاص'}${scope}`,
+                        sysTitle: '🎟️ كود خصم جديد في متجر حسين عيسى',
+                        sysBody: `استخدم الكود ${alertObj.couponCode} واحصل على ${alertObj.couponLabel || 'تخفيض خاص'}${scope}`,
+                        actionLabel: 'نسخ الكود',
+                        isCoupon: true,
+                        product: null
+                    };
+                }
+
+                if (type === 'price_drop') {
+                    const saveAmt = oldP > newP ? (oldP - newP) : 0;
+                    const saveNote = saveAmt > 0 ? ` (وفّر ${formatPrice(saveAmt)})` : '';
+                    return {
+                        icon: '🔥',
+                        label: '🔥 تخفيض جديد على السعر!',
+                        title: alertObj.title || (prod ? prod.title : 'منتج مخفّض'),
+                        meta: `من ${formatPrice(oldP)} ← ${formatPrice(newP)}${extraTxt}`,
+                        sysTitle: '🔥 تخفيض جديد في متجر حسين عيسى',
+                        sysBody: `${alertObj.title}: انخفض السعر من ${formatPrice(oldP)} إلى ${formatPrice(newP)}${saveNote}${extraTxt}`,
+                        actionLabel: 'عرض ↗',
+                        isCoupon: false,
+                        product: prod || normalizeProduct({ id: alertObj.productId, title: alertObj.title, price: newP, oldPrice: oldP || null, category: cat.id })
+                    };
+                }
+
+                if (type === 'discount_offer') {
+                    return {
+                        icon: '🏷️',
+                        label: '🏷️ عرض وتخفيض خاص متوفر الآن!',
+                        title: alertObj.title || (prod ? prod.title : 'عرض خاص'),
+                        meta: oldP > newP
+                            ? `بدلاً من ${formatPrice(oldP)} ← الآن ${formatPrice(newP)}${extraTxt}`
+                            : `السعر الآن ${formatPrice(newP)}${extraTxt}`,
+                        sysTitle: '🏷️ عرض وتخفيض في متجر حسين عيسى',
+                        sysBody: `${alertObj.title}: الآن بسعر ${formatPrice(newP)}${oldP > newP ? ` بدلاً من ${formatPrice(oldP)}` : ''}${extraTxt}`,
+                        actionLabel: 'عرض ↗',
+                        isCoupon: false,
+                        product: prod || normalizeProduct({ id: alertObj.productId, title: alertObj.title, price: newP, oldPrice: oldP || null, category: cat.id })
+                    };
+                }
+
+                if (type === 'price_change') {
+                    return {
+                        icon: '💰',
+                        label: '💰 تم تحديث سعر منتج!',
+                        title: alertObj.title || (prod ? prod.title : 'تحديث سعر'),
+                        meta: `من ${formatPrice(oldP)} ← ${formatPrice(newP)}${extraTxt}`,
+                        sysTitle: '💰 تحديث سعر في متجر حسين عيسى',
+                        sysBody: `${alertObj.title}: تغيّر السعر من ${formatPrice(oldP)} إلى ${formatPrice(newP)}${extraTxt}`,
+                        actionLabel: 'عرض ↗',
+                        isCoupon: false,
+                        product: prod || normalizeProduct({ id: alertObj.productId, title: alertObj.title, price: newP, category: cat.id })
+                    };
+                }
+
+                const catLabel = prod ? getProductCategoryDisplayLabel(prod, cat) : cat.name;
+                const priceInfo = (oldP > newP)
+                    ? `${formatPrice(newP)} (بدلاً من ${formatPrice(oldP)}) • ${catLabel}`
+                    : `${formatPrice(newP)} • ${catLabel}`;
+                return {
+                    icon: '🆕',
+                    label: '🆕 منتج جديد متوفر الآن!',
+                    title: alertObj.title || (prod ? prod.title : 'منتج جديد'),
+                    meta: priceInfo,
+                    sysTitle: '🆕 منتج جديد في متجر حسين عيسى',
+                    sysBody: `${alertObj.title} — ${formatPrice(newP)} (${catLabel})`,
+                    actionLabel: 'عرض ↗',
+                    isCoupon: false,
+                    product: prod || normalizeProduct({ id: alertObj.productId, title: alertObj.title, price: newP, oldPrice: oldP || null, category: cat.id })
+                };
             }
 
             function playNewProductChime() {
@@ -3694,9 +3967,9 @@
 
             function dispatchSystemNotification(title, body, tag, onClickFn) {
                 try {
-                    if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+                    if (navigator.vibrate) navigator.vibrate([160, 80, 160]);
                 } catch (e) {}
-                // 1. محاولة الإرسال عبر واجهة أندرويد المدمجة (إن وجدت في أداة APK)
+                // 1. واجهة أندرويد المدمجة (إن وجدت في أداة APK)
                 try {
                     if (window.Android && typeof window.Android.showNotification === 'function') {
                         window.Android.showNotification(title, body);
@@ -3704,35 +3977,40 @@
                     }
                 } catch (e) {}
                 if (!('Notification' in window) || Notification.permission !== 'granted') return;
-                // 2. محاولة الإرسال عبر Service Worker (الأفضل للعمل في الخلفية)
+                // 2. استخدام Service Worker إن كان مفعّلاً، وإلا الرجوع إلى new Notification بدون تكرار
+                const showDirectFallback = function () {
+                    try {
+                        const notif = new Notification(title, {
+                            body: body,
+                            tag: tag,
+                            renotify: true,
+                            silent: false
+                        });
+                        notif.onclick = function () {
+                            try { window.focus(); } catch (e) {}
+                            if (typeof onClickFn === 'function') onClickFn();
+                            notif.close();
+                        };
+                    } catch (e) {}
+                };
                 try {
-                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-                        navigator.serviceWorker.ready.then(function (reg) {
+                    if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistration === 'function') {
+                        navigator.serviceWorker.getRegistration().then(function (reg) {
                             if (reg && typeof reg.showNotification === 'function') {
                                 reg.showNotification(title, {
                                     body: body,
                                     tag: tag,
                                     renotify: true,
                                     silent: false
-                                });
+                                }).catch(showDirectFallback);
+                            } else {
+                                showDirectFallback();
                             }
-                        }).catch(function () {});
+                        }).catch(showDirectFallback);
+                        return;
                     }
                 } catch (e) {}
-                // 3. إشعار النظام المباشر (يعمل أثناء تصغير التطبيق في الخلفية)
-                try {
-                    const notif = new Notification(title, {
-                        body: body,
-                        tag: tag,
-                        renotify: true,
-                        silent: false
-                    });
-                    notif.onclick = function () {
-                        try { window.focus(); } catch (e) {}
-                        if (typeof onClickFn === 'function') onClickFn();
-                        notif.close();
-                    };
-                } catch (e) {}
+                showDirectFallback();
             }
 
             function triggerBrowserSystemNotification(prod) {
@@ -3740,7 +4018,7 @@
                 const cat = getCategoryById(prod.category);
                 dispatchSystemNotification(
                     '🆕 منتج جديد في متجر حسين عيسى',
-                    `${prod.title} — ${formatPrice(prod.price)} (${cat.name})`,
+                    `${prod.title} — ${formatPrice(prod.price)} (${getProductCategoryDisplayLabel(prod, cat)})`,
                     'new_prod_' + prod.id,
                     function () {
                         if (typeof openProductDetails === 'function') openProductDetails(prod.id);
@@ -3762,7 +4040,7 @@
                     playNewProductChime();
                     dispatchSystemNotification(
                         '🛒 طلب جديد في متجر حسين عيسى',
-                        `رقم الطلب ${ord.orderId || ''} — المبلغ: ${formatPrice(ord.total || 0)}`,
+                        `رقم الطلب ${ord.orderId || ''} — المبلغ: ${formatPrice(ord.totalAmount || ord.total || 0)}`,
                         'new_ord_' + ord.id,
                         function () {
                             if (typeof openAdminDashboard === 'function') openAdminDashboard('orders');
@@ -3797,22 +4075,24 @@
 
             let floatingAlertTimer = null;
 
-            function showFloatingPriceAlert(label, title, meta, iconText) {
+            function showFloatingPriceAlert(label, title, meta, iconText, actionLabel) {
                 const el = document.getElementById('floating-price-alert');
                 if (!el) return;
                 const lblEl = document.getElementById('floating-alert-label');
                 const tEl = document.getElementById('floating-alert-title');
                 const mEl = document.getElementById('floating-alert-meta');
                 const iEl = document.getElementById('floating-alert-icon');
+                const actEl = document.getElementById('floating-alert-action-btn');
                 if (lblEl) lblEl.textContent = label;
                 if (tEl) tEl.textContent = title;
                 if (mEl) mEl.textContent = meta;
                 if (iEl) iEl.textContent = iconText || '🔔';
+                if (actEl) actEl.textContent = actionLabel || 'عرض';
                 el.classList.remove('hidden');
                 if (floatingAlertTimer) clearTimeout(floatingAlertTimer);
                 floatingAlertTimer = setTimeout(function () {
                     el.classList.add('hidden');
-                }, 9000);
+                }, 10000);
             }
 
             function hideFloatingPriceAlert() {
@@ -3831,142 +4111,192 @@
                 } catch (e) {}
             }
 
+            function showStoreAlertPopupAndBanner(alertObj, options) {
+                if (!alertObj) return;
+                const info = formatAlertDisplay(alertObj);
+                latestArrivedAlert = alertObj;
+                latestArrivedProduct = info.product;
+
+                const banner = document.getElementById('new-product-banner');
+                const labelEl = document.getElementById('new-product-banner-label');
+                const titleEl = document.getElementById('new-product-banner-title');
+                const metaEl = document.getElementById('new-product-banner-meta');
+                const thumbEl = document.getElementById('new-product-banner-thumb');
+                const viewBtn = document.getElementById('new-product-banner-view-btn');
+
+                if (labelEl) labelEl.textContent = info.label;
+                if (titleEl) titleEl.textContent = info.title;
+                if (metaEl) metaEl.textContent = info.meta;
+                if (viewBtn) viewBtn.textContent = info.actionLabel;
+                if (thumbEl) {
+                    if (info.product && info.product.imageUrl) {
+                        thumbEl.innerHTML = `<img src="${escapeHTML(info.product.imageUrl)}" alt="" class="h-full w-full object-cover">`;
+                    } else {
+                        thumbEl.innerHTML = `<span>${info.icon}</span>`;
+                    }
+                }
+                if (banner) banner.classList.remove('hidden');
+                updateHeaderNotifBadge();
+
+                if (!options || !options.silent) {
+                    playNewProductChime();
+                    showFloatingPriceAlert(info.label, info.title, info.meta, info.icon, info.isCoupon ? 'نسخ' : 'عرض');
+                    dispatchSystemNotification(
+                        info.sysTitle,
+                        info.sysBody,
+                        'alert_' + alertObj.id,
+                        function () {
+                            handleAlertNavigation(alertObj);
+                        }
+                    );
+                }
+            }
+
+            function updateHeaderNotifBadge() {
+                const alerts = getStoreAlertsList();
+                const readSet = getReadAlertIdsSet();
+                const unreadCount = alerts.filter(a => !readSet.has(a.id)).length;
+
+                const dotEl = document.getElementById('header-notif-dot');
+                if (dotEl) {
+                    if (unreadCount > 0) {
+                        dotEl.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+                        dotEl.classList.remove('hidden');
+                    } else {
+                        dotEl.classList.add('hidden');
+                    }
+                }
+                const modalBadge = document.getElementById('notif-modal-unread-badge');
+                if (modalBadge) {
+                    if (unreadCount > 0) {
+                        modalBadge.textContent = String(unreadCount);
+                        modalBadge.classList.remove('hidden');
+                    } else {
+                        modalBadge.classList.add('hidden');
+                    }
+                }
+            }
+
+            function processCloudStoreAlerts() {
+                const alerts = getStoreAlertsList();
+                updateHeaderNotifBadge();
+                if (alerts.length === 0) return false;
+
+                const poppedSet = getPoppedAlertIdsSet();
+                const recentCutoff = Date.now() - (7 * 86400000);
+                const unpopped = alerts.filter(a => !poppedSet.has(a.id) && (!a.createdAt || Number(a.createdAt) >= recentCutoff));
+
+                if (unpopped.length === 0) return false;
+
+                markAlertIdsPopped(unpopped.map(a => a.id));
+                const newest = { ...unpopped[0] };
+                if (unpopped.length > 1 && (!newest.totalChangedCount || newest.totalChangedCount === 1)) {
+                    newest.totalChangedCount = unpopped.length;
+                }
+                showStoreAlertPopupAndBanner(newest, { silent: false });
+                return true;
+            }
+
             function publishPriceChangeAlert(prod, oldPrice, totalChangedCount) {
                 if (!prod || !prod.id) return;
-                const alertObj = {
-                    id: 'pa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                const newP = Number(prod.price) || 0;
+                const oldP = Number(oldPrice) || 0;
+                const alertObj = createStoreAlertObject({
+                    type: newP < oldP ? 'price_drop' : 'price_change',
                     productId: prod.id,
                     title: prod.title || '',
-                    oldPrice: Number(oldPrice) || 0,
-                    newPrice: Number(prod.price) || 0,
                     category: prod.category || 'buy',
-                    totalChangedCount: Math.max(1, Number(totalChangedCount) || 1),
-                    createdAt: Date.now()
-                };
-                storeSettings.lastPriceAlert = alertObj;
-                // نعلّم هذا التنبيه كمقروء على جهاز المدير فقط حتى لا يزعج المدير بتعديلاته
-                setSeenPriceAlertId(alertObj.id);
+                    oldPrice: oldP,
+                    newPrice: newP,
+                    totalChangedCount: Math.max(1, Number(totalChangedCount) || 1)
+                });
+                queueStoreAlertsIntoSettings(alertObj, true);
                 saveSettings();
             }
 
             function checkCloudPriceAlert() {
-                const alertObj = storeSettings && storeSettings.lastPriceAlert;
-                if (!alertObj || !alertObj.id || !alertObj.productId) return false;
-                if (getSeenPriceAlertId() === String(alertObj.id)) return false;
-                // تجاهل التنبيهات القديمة جداً (أكثر من 48 ساعة)
-                if (alertObj.createdAt && (Date.now() - Number(alertObj.createdAt) > 48 * 60 * 60 * 1000)) {
-                    setSeenPriceAlertId(alertObj.id);
-                    return false;
-                }
-                setSeenPriceAlertId(alertObj.id);
-                const prod = products.find(p => p && p.id === alertObj.productId) || normalizeProduct({
-                    id: alertObj.productId,
-                    title: alertObj.title,
-                    price: alertObj.newPrice,
-                    category: alertObj.category
-                });
-                showPriceChangeBanner(prod, alertObj.oldPrice, {
-                    silent: false,
-                    totalChangedCount: alertObj.totalChangedCount || 1
-                });
-                return true;
+                return processCloudStoreAlerts();
             }
 
             function testPriceNotificationDemo() {
                 const sample = products[0] || { id: 'demo', title: 'منتج تجريبي', price: 15000, category: 'buy' };
                 const fakeOld = (Number(sample.price) || 15000) + 5000;
-                showPriceChangeBanner(sample, fakeOld, { silent: false, totalChangedCount: 1 });
+                const demoAlert = createStoreAlertObject({
+                    type: 'price_drop',
+                    productId: sample.id,
+                    title: sample.title,
+                    category: sample.category,
+                    oldPrice: fakeOld,
+                    newPrice: sample.price
+                });
+                showStoreAlertPopupAndBanner(demoAlert, { silent: false });
             }
 
             function showPriceChangeBanner(prod, oldPrice, options) {
                 if (!prod) return;
-                latestArrivedProduct = prod;
-                const cat = getCategoryById(prod.category);
-                const newPrice = Number(prod.price) || 0;
-                const prevPrice = Number(oldPrice) || 0;
-                const isDrop = newPrice < prevPrice;
-                const totalChangedCount = (options && options.totalChangedCount) ? options.totalChangedCount : 1;
-
-                const banner = document.getElementById('new-product-banner');
-                const labelEl = document.getElementById('new-product-banner-label');
-                const titleEl = document.getElementById('new-product-banner-title');
-                const metaEl = document.getElementById('new-product-banner-meta');
-                const thumbEl = document.getElementById('new-product-banner-thumb');
-                const dotEl = document.getElementById('header-notif-dot');
-
-                if (labelEl) {
-                    labelEl.textContent = isDrop
-                        ? '🔥 تخفيض جديد على السعر!'
-                        : '💰 تم تحديث سعر منتج!';
-                }
-                if (titleEl) titleEl.textContent = prod.title;
-                if (metaEl) {
-                    const extraTxt = totalChangedCount > 1 ? ` • (+${totalChangedCount - 1} أخرى)` : '';
-                    metaEl.textContent = `من ${formatPrice(prevPrice)} ← ${formatPrice(newPrice)}${extraTxt}`;
-                }
-                if (thumbEl) {
-                    if (prod.imageUrl) {
-                        thumbEl.innerHTML = `<img src="${escapeHTML(prod.imageUrl)}" alt="" class="h-full w-full object-cover">`;
-                    } else {
-                        thumbEl.innerHTML = `<span>${isDrop ? '🔥' : '💰'}</span>`;
-                    }
-                }
-                if (banner) banner.classList.remove('hidden');
-                if (dotEl) dotEl.classList.remove('hidden');
-
-                if (!options || !options.silent) {
-                    playNewProductChime();
-                    const extraTxt2 = totalChangedCount > 1 ? ` (+${totalChangedCount - 1} أخرى)` : '';
-                    showFloatingPriceAlert(
-                        isDrop ? '🔥 تخفيض جديد على السعر!' : '💰 تم تحديث سعر منتج!',
-                        prod.title,
-                        `من ${formatPrice(prevPrice)} ← ${formatPrice(newPrice)}${extraTxt2}`,
-                        isDrop ? '🔥' : '💰'
-                    );
-                    triggerPriceChangeSystemNotification(prod, prevPrice, totalChangedCount);
-                }
+                const newP = Number(prod.price) || 0;
+                const oldP = Number(oldPrice) || 0;
+                const alertObj = createStoreAlertObject({
+                    type: newP < oldP ? 'price_drop' : 'price_change',
+                    productId: prod.id,
+                    title: prod.title,
+                    category: prod.category,
+                    oldPrice: oldP,
+                    newPrice: newP,
+                    totalChangedCount: (options && options.totalChangedCount) ? options.totalChangedCount : 1
+                });
+                showStoreAlertPopupAndBanner(alertObj, options);
             }
 
             function showNewProductArrivalBanner(prod, options) {
                 if (!prod) return;
-                latestArrivedProduct = prod;
-                const cat = getCategoryById(prod.category);
-                const banner = document.getElementById('new-product-banner');
-                const labelEl = document.getElementById('new-product-banner-label');
-                const titleEl = document.getElementById('new-product-banner-title');
-                const metaEl = document.getElementById('new-product-banner-meta');
-                const thumbEl = document.getElementById('new-product-banner-thumb');
-                const dotEl = document.getElementById('header-notif-dot');
-
-                if (labelEl) labelEl.textContent = '🆕 منتج جديد متوفر الآن!';
-                if (titleEl) titleEl.textContent = prod.title;
-                if (metaEl) metaEl.textContent = `${formatPrice(prod.price)} • ${getProductCategoryDisplayLabel(prod, cat)}`;
-                if (thumbEl) {
-                    if (prod.imageUrl) {
-                        thumbEl.innerHTML = `<img src="${escapeHTML(prod.imageUrl)}" alt="" class="h-full w-full object-cover">`;
-                    } else {
-                        thumbEl.innerHTML = `<span>${cat.icon}</span>`;
-                    }
-                }
-                if (banner) banner.classList.remove('hidden');
-                if (dotEl) dotEl.classList.remove('hidden');
-
-                if (!options || !options.silent) {
-                    playNewProductChime();
-                    showToast(`🆕 منتج جديد: ${prod.title} (${formatPrice(prod.price)})`);
-                    triggerBrowserSystemNotification(prod);
-                }
+                const alertObj = createStoreAlertObject({
+                    type: 'new_product',
+                    productId: prod.id,
+                    title: prod.title,
+                    category: prod.category,
+                    oldPrice: Number(prod.oldPrice) || 0,
+                    newPrice: Number(prod.price) || 0
+                });
+                showStoreAlertPopupAndBanner(alertObj, options);
             }
 
             function dismissNewProductBanner() {
                 const banner = document.getElementById('new-product-banner');
-                const dotEl = document.getElementById('header-notif-dot');
                 if (banner) banner.classList.add('hidden');
-                if (dotEl) dotEl.classList.add('hidden');
+                if (latestArrivedAlert && latestArrivedAlert.id) {
+                    markAlertIdsRead([latestArrivedAlert.id]);
+                }
                 markAllCurrentProductsSeen();
             }
 
+            function handleAlertNavigation(alertObj) {
+                if (!alertObj) return;
+                if (alertObj.id) markAlertIdsRead([alertObj.id]);
+                const banner = document.getElementById('new-product-banner');
+                if (banner) banner.classList.add('hidden');
+                closeNotificationsModal();
+
+                if (alertObj.type === 'coupon' && alertObj.couponCode) {
+                    copyTextToClipboard(alertObj.couponCode);
+                    showToast(`تم نسخ كود الخصم: ${alertObj.couponCode} 🎟️`);
+                    return;
+                }
+                if (alertObj.productId && typeof openProductDetails === 'function') {
+                    const exists = products.some(p => p && p.id === alertObj.productId);
+                    if (exists) {
+                        openProductDetails(alertObj.productId);
+                    } else {
+                        showToast('تم تحديث هذا المنتج في المتجر');
+                    }
+                }
+            }
+
             function openLatestNewProduct() {
+                if (latestArrivedAlert) {
+                    handleAlertNavigation(latestArrivedAlert);
+                    return;
+                }
                 const target = latestArrivedProduct;
                 dismissNewProductBanner();
                 if (target && target.id && typeof openProductDetails === 'function') {
@@ -3974,29 +4304,160 @@
                 }
             }
 
-            async function handleHeaderNotifClick() {
-                if (latestArrivedProduct) {
-                    const banner = document.getElementById('new-product-banner');
-                    if (banner && !banner.classList.contains('hidden')) {
-                        openLatestNewProduct();
-                        return;
-                    }
+            function renderNotificationsList() {
+                const container = document.getElementById('notifications-list');
+                if (!container) return;
+
+                const permBar = document.getElementById('notif-permission-bar');
+                if (permBar) {
+                    const needPerm = ('Notification' in window) && Notification.permission === 'default';
+                    permBar.classList.toggle('hidden', !needPerm);
                 }
-                if ('Notification' in window) {
-                    if (Notification.permission === 'default') {
+
+                const alerts = getStoreAlertsList();
+                const readSet = getReadAlertIdsSet();
+                updateHeaderNotifBadge();
+
+                if (alerts.length === 0) {
+                    container.innerHTML = `
+                        <div class="rounded-3xl bg-obsidian border border-slate-800 p-8 text-center space-y-2">
+                            <div class="text-3xl">🔔</div>
+                            <h4 class="text-sm font-black text-white">لا توجد إشعارات جديدة حالياً</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">ستظهر هنا تلقائياً جميع المنتجات الجديدة، تخفيضات الأسعار، وأكواد الخصم فور نزولها.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = alerts.map(al => {
+                    const info = formatAlertDisplay(al);
+                    const isUnread = !readSet.has(al.id);
+                    const borderClass = isUnread
+                        ? (al.type === 'price_drop' || al.type === 'discount_offer'
+                            ? 'border-gold/70 bg-gold/10'
+                            : (al.type === 'coupon' ? 'border-purple-400/70 bg-purple-500/10' : 'border-xbox-neon/65 bg-xbox-neon/10'))
+                        : 'border-slate-800 bg-obsidian';
+                    const timeStr = formatRelativeArabicTime(al.createdAt);
+                    const thumbHtml = (info.product && info.product.imageUrl)
+                        ? `<img src="${escapeHTML(info.product.imageUrl)}" alt="" class="h-full w-full object-cover">`
+                        : `<span>${info.icon}</span>`;
+
+                    return `
+                        <button type="button" onclick="handleNotificationItemClick('${escapeHTML(al.id)}')" class="w-full text-right rounded-2xl border ${borderClass} p-3 flex items-center gap-3 active:scale-[0.98] transition-all">
+                            <div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-surface border border-slate-700/80 flex items-center justify-center text-xl">
+                                ${thumbHtml}
+                                ${isUnread ? '<span class="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-rose-500 border border-obsidian"></span>' : ''}
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-0.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-black ${al.type === 'price_drop' || al.type === 'discount_offer' ? 'text-gold-light' : (al.type === 'coupon' ? 'text-purple-300' : 'text-xbox-neon')} truncate">${escapeHTML(info.label)}</span>
+                                    <span class="text-[9px] font-bold text-slate-400 shrink-0">${escapeHTML(timeStr)}</span>
+                                </div>
+                                <div class="text-xs font-black text-white truncate">${escapeHTML(info.title)}</div>
+                                <div class="text-[11px] font-bold text-slate-300 truncate">${escapeHTML(info.meta)}</div>
+                            </div>
+                            <span class="shrink-0 rounded-xl bg-surface border border-slate-700 px-2.5 py-1.5 text-[10px] font-black text-xbox-neon">${escapeHTML(info.actionLabel)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function openNotificationsModal() {
+                renderNotificationsList();
+                const modal = document.getElementById('notifications-modal');
+                if (modal) modal.classList.remove('hidden');
+            }
+
+            function closeNotificationsModal() {
+                const modal = document.getElementById('notifications-modal');
+                if (modal) modal.classList.add('hidden');
+            }
+
+            function handleNotificationItemClick(alertId) {
+                const alerts = getStoreAlertsList();
+                const target = alerts.find(a => a.id === alertId);
+                if (target) {
+                    handleAlertNavigation(target);
+                }
+            }
+
+            function markAllNotificationsRead() {
+                const alerts = getStoreAlertsList();
+                const ids = alerts.map(a => a.id);
+                markAlertIdsRead(ids);
+                markAlertIdsPopped(ids);
+                const banner = document.getElementById('new-product-banner');
+                if (banner) banner.classList.add('hidden');
+                hideFloatingPriceAlert();
+                renderNotificationsList();
+                showToast('تم تحديد جميع الإشعارات كمقروءة ✓');
+            }
+
+            async function requestDeviceNotificationPermission() {
+                if (!('Notification' in window)) {
+                    showToast('إشعارات المتجر الداخلية مفعّلة تلقائياً على جهازك 🔔');
+                    return;
+                }
+                if (Notification.permission === 'granted') {
+                    showToast('إشعارات الجهاز مفعّلة بالفعل 🔔');
+                    renderNotificationsList();
+                    return;
+                }
+                if (Notification.permission === 'denied') {
+                    showToast('تم حظر الإشعارات من إعدادات المتصفح — يمكنك تفعيلها من إعدادات التطبيق', 'error');
+                    return;
+                }
+                try {
+                    const perm = await Notification.requestPermission();
+                    renderNotificationsList();
+                    if (perm === 'granted') {
+                        showToast('تم تفعيل إشعارات الجهاز بنجاح! 🔔');
+                    } else {
+                        showToast('ستظل إشعارات المتجر الداخلية تصلك تلقائياً 🔔');
+                    }
+                } catch (e) {
+                    showToast('إشعارات المتجر الداخلية مفعّلة تلقائياً 🔔');
+                }
+            }
+
+            function handleHeaderNotifClick() {
+                openNotificationsModal();
+            }
+
+            function startFirebaseAlertsStream() {
+                if (typeof EventSource === 'undefined') return;
+                if (firebaseAlertsEventSource) {
+                    try { firebaseAlertsEventSource.close(); } catch (e) {}
+                    firebaseAlertsEventSource = null;
+                }
+                try {
+                    const es = new EventSource(`${FIREBASE_DB_URL}/settings/lastAlertAt.json`);
+                    firebaseAlertsEventSource = es;
+                    const handleStreamData = function (ev) {
                         try {
-                            const perm = await Notification.requestPermission();
-                            if (perm === 'granted') {
-                                showToast('تم تفعيل إشعارات المنتجات الجديدة بنجاح 🔔');
-                                return;
+                            const payload = JSON.parse(ev.data || '{}');
+                            const tsVal = Number(payload && payload.data) || 0;
+                            if (tsVal > 0 && tsVal > lastStreamAlertAt) {
+                                const hadPrev = lastStreamAlertAt > 0;
+                                lastStreamAlertAt = tsVal;
+                                if (hadPrev) {
+                                    syncFromFirebase(true);
+                                }
                             }
                         } catch (e) {}
-                    } else if (Notification.permission === 'granted') {
-                        showToast('الإشعارات مفعّلة على جهازك (تغييرات الأسعار والمنتجات الجديدة) 🔔');
-                        return;
-                    }
+                    };
+                    es.addEventListener('put', handleStreamData);
+                    es.addEventListener('patch', handleStreamData);
+                    es.onerror = function () {
+                        try { es.close(); } catch (e) {}
+                        firebaseAlertsEventSource = null;
+                        setTimeout(function () {
+                            if (!document.hidden) startFirebaseAlertsStream();
+                        }, 30000);
+                    };
+                } catch (e) {
+                    firebaseAlertsEventSource = null;
                 }
-                showToast('ستصلك إشعارات فورية عند إضافة منتج جديد أو تغيّر الأسعار 🔔');
             }
 
             async function syncFromFirebase(silent) {
@@ -4011,11 +4472,14 @@
                         fbSetObj = await setRes.json();
                     }
                     const remoteProductsVer = (fbSetObj && typeof fbSetObj === 'object' && Number(fbSetObj.productsUpdatedAt)) ? Number(fbSetObj.productsUpdatedAt) : 0;
-                    const shouldFetchProducts = (Date.now() - lastLocalProductsSaveAt > 12000) && (
+                    const remoteAlertAt = (fbSetObj && typeof fbSetObj === 'object' && Number(fbSetObj.lastAlertAt)) ? Number(fbSetObj.lastAlertAt) : 0;
+                    const hasNewAlert = remoteAlertAt > 0 && remoteAlertAt !== lastStreamAlertAt;
+                    const shouldFetchProducts = (Date.now() - lastLocalProductsSaveAt > 6000) && (
                         lastFullProductsFetchAt === 0 ||
                         products.length === 0 ||
+                        hasNewAlert ||
                         (remoteProductsVer > 0 && remoteProductsVer !== lastSyncedProductsUpdatedAt) ||
-                        (remoteProductsVer === 0 && (Date.now() - lastFullProductsFetchAt > 90000)) ||
+                        (remoteProductsVer === 0 && (Date.now() - lastFullProductsFetchAt > 60000)) ||
                         (Date.now() - lastFullProductsFetchAt > 180000)
                     );
 
@@ -4028,7 +4492,11 @@
 
                     const [prodRes, salesRes, ordRes, usrRes] = await Promise.all(reqs);
 
-                    if (prodRes && prodRes.ok && (Date.now() - lastLocalProductsSaveAt > 12000)) {
+                    let diffNewlyAdded = [];
+                    let diffPriceChanged = [];
+                    let diffDiscountAdded = [];
+
+                    if (prodRes && prodRes.ok && (Date.now() - lastLocalProductsSaveAt > 6000)) {
                         lastFullProductsFetchAt = Date.now();
                         if (remoteProductsVer > 0) lastSyncedProductsUpdatedAt = remoteProductsVer;
                         const fbProds = await prodRes.json();
@@ -4042,35 +4510,24 @@
                                     products = normalizedList;
                                     markAllCurrentProductsSeen();
                                 } else {
-                                    const newlyAdded = normalizedList.filter(p => p && p.id && !seenSet.has(p.id));
-                                    const priceChanged = [];
+                                    diffNewlyAdded = normalizedList.filter(p => p && p.id && !seenSet.has(p.id));
                                     normalizedList.forEach(p => {
                                         if (!p || !p.id) return;
                                         if (Object.prototype.hasOwnProperty.call(seenPrices, p.id)) {
-                                            const oldP = Number(seenPrices[p.id]);
+                                            const prevEntry = seenPrices[p.id];
+                                            const oldP = (prevEntry && typeof prevEntry === 'object') ? Number(prevEntry.price) : Number(prevEntry);
+                                            const prevOldP = (prevEntry && typeof prevEntry === 'object') ? Number(prevEntry.oldPrice) || 0 : 0;
                                             const newP = Number(p.price) || 0;
+                                            const newOldP = Number(p.oldPrice) || 0;
                                             if (!isNaN(oldP) && oldP !== newP) {
-                                                priceChanged.push({ product: p, oldPrice: oldP });
+                                                diffPriceChanged.push({ product: p, oldPrice: oldP });
+                                            } else if (newOldP > newP && newOldP > prevOldP) {
+                                                diffDiscountAdded.push({ product: p, oldPrice: newOldP });
                                             }
                                         }
                                     });
                                     products = normalizedList;
-                                    if (newlyAdded.length > 0 || priceChanged.length > 0) {
-                                        markAllCurrentProductsSeen();
-                                        if (priceChanged.length > 0) {
-                                            showPriceChangeBanner(priceChanged[0].product, priceChanged[0].oldPrice, {
-                                                silent: false,
-                                                totalChangedCount: priceChanged.length
-                                            });
-                                        }
-                                        if (newlyAdded.length > 0) {
-                                            if (priceChanged.length > 0) {
-                                                triggerBrowserSystemNotification(newlyAdded[0]);
-                                            } else {
-                                                showNewProductArrivalBanner(newlyAdded[0], { silent: false });
-                                            }
-                                        }
-                                    }
+                                    markAllCurrentProductsSeen();
                                 }
                                 idbSaveProductsCache(products);
                                 try { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products)); } catch (e) {}
@@ -4080,16 +4537,39 @@
                         }
                     }
 
+                    let cloudAlertTriggered = false;
                     if (setRes && setRes.ok) {
                         const fbSet = fbSetObj;
                         if (fbSet && typeof fbSet === 'object') {
                             storeSettings = { ...DEFAULT_SETTINGS, ...fbSet };
+                            if (remoteAlertAt > lastStreamAlertAt) lastStreamAlertAt = remoteAlertAt;
                             try { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings)); } catch (e) {}
-                            if (!isAdminUnlocked) {
-                                checkCloudPriceAlert();
-                            }
+                            cloudAlertTriggered = processCloudStoreAlerts();
                         } else if (adminToken) {
                             fbPut('settings', storeSettings);
+                        }
+                    }
+
+                    if (!cloudAlertTriggered && (diffPriceChanged.length > 0 || diffDiscountAdded.length > 0 || diffNewlyAdded.length > 0)) {
+                        if (diffPriceChanged.length > 0) {
+                            diffPriceChanged.sort((a, b) => (a.product.price - a.oldPrice) - (b.product.price - b.oldPrice));
+                            showPriceChangeBanner(diffPriceChanged[0].product, diffPriceChanged[0].oldPrice, {
+                                silent: false,
+                                totalChangedCount: diffPriceChanged.length
+                            });
+                        } else if (diffDiscountAdded.length > 0) {
+                            const d0 = diffDiscountAdded[0];
+                            showStoreAlertPopupAndBanner(createStoreAlertObject({
+                                type: 'discount_offer',
+                                productId: d0.product.id,
+                                title: d0.product.title,
+                                category: d0.product.category,
+                                oldPrice: d0.oldPrice,
+                                newPrice: d0.product.price,
+                                totalChangedCount: diffDiscountAdded.length
+                            }), { silent: false });
+                        } else if (diffNewlyAdded.length > 0) {
+                            showNewProductArrivalBanner(diffNewlyAdded[0], { silent: false });
                         }
                     }
 
@@ -4222,18 +4702,16 @@
                 });
             }
 
-            function saveProducts() {
+            async function saveProducts(alertsToPublish) {
                 idbSaveProductsCache(products);
                 try {
                     localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
                 } catch (e) {
-                    // تحرير مساحة من صور الوصولات المخزنة محلياً ثم إعادة المحاولة
                     try {
                         const slimOrders = orders.slice(0, 20).map(o => ({ ...o, receiptImage: '' }));
                         localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(slimOrders));
                         localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
                     } catch (e2) {
-                        // حفظ نسخة خفيفة في localStorage بينما تبقى الصور عالية الدقة محفوظة في IndexedDB و Firebase
                         try {
                             const slimProds = products.map(p => ({
                                 ...p,
@@ -4243,20 +4721,25 @@
                         } catch (e3) {}
                     }
                 }
+                if (alertsToPublish) {
+                    queueStoreAlertsIntoSettings(alertsToPublish, true);
+                }
                 const nowTs = Date.now();
                 storeSettings.productsUpdatedAt = nowTs;
                 lastSyncedProductsUpdatedAt = nowTs;
                 lastFullProductsFetchAt = nowTs;
                 try { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings)); } catch (e) {}
-                fbPut('settings', storeSettings);
-                return fbPut('products', products);
+                const prodRes = await fbPut('products', products);
+                await fbPut('settings', storeSettings);
+                updateHeaderNotifBadge();
+                return prodRes;
             }
 
             function saveSettings() {
                 try {
                     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings));
                 } catch (e) {}
-                fbPut('settings', storeSettings);
+                return fbPut('settings', storeSettings);
             }
 
             function saveOrders(singleOrderToSync) {
@@ -6187,6 +6670,20 @@
                 });
 
                 storeSettings.coupons = list;
+                const couponLabel = type === 'fixed'
+                    ? `خصم ${formatPrice(Math.round(val))}`
+                    : `تخفيض ${Math.round(val)}%`;
+                const scopeLabel = selectedCats.length > 0
+                    ? selectedCats.map(cid => getCategoryById(cid).name).slice(0, 2).join('، ') + (selectedCats.length > 2 ? ` +${selectedCats.length - 2}` : '')
+                    : 'جميع الأقسام';
+                const couponAlert = createStoreAlertObject({
+                    type: 'coupon',
+                    title: `كود خصم ${code}`,
+                    couponCode: code,
+                    couponLabel,
+                    scopeLabel
+                });
+                queueStoreAlertsIntoSettings(couponAlert, true);
                 saveSettings();
                 renderAdminCouponsList();
                 resetAdminCouponCategoriesPicker();
@@ -6194,8 +6691,8 @@
                 valInput.value = '';
                 const scopeNote = selectedCats.length > 0 ? ` (${selectedCats.length} قسم)` : ' (جميع الأقسام)';
                 showToast(type === 'fixed'
-                    ? `تم إنشاء كود ${code} بخصم ${formatPrice(Math.round(val))}${scopeNote} ✓`
-                    : `تم إنشاء كود ${code} بنسبة ${Math.round(val)}%${scopeNote} ✓`);
+                    ? `تم إنشاء كود ${code} بخصم ${formatPrice(Math.round(val))}${scopeNote} وإرسال إشعار للزبائن 🔔`
+                    : `تم إنشاء كود ${code} بنسبة ${Math.round(val)}%${scopeNote} وإرسال إشعار للزبائن 🔔`);
             }
 
             function renderAdminCouponCategoriesPicker() {
@@ -6272,9 +6769,25 @@
                 if (!target) return;
                 target.active = target.active === false ? true : false;
                 storeSettings.coupons = list;
+                if (target.active) {
+                    const cLabel = target.type === 'fixed'
+                        ? `خصم ${formatPrice(Math.round(target.amount || 0))}`
+                        : `تخفيض ${Math.round(target.percent || 0)}%`;
+                    const cCats = Array.isArray(target.categories) ? target.categories : [];
+                    const sLabel = cCats.length > 0
+                        ? cCats.map(cid => getCategoryById(cid).name).slice(0, 2).join('، ')
+                        : 'جميع الأقسام';
+                    queueStoreAlertsIntoSettings(createStoreAlertObject({
+                        type: 'coupon',
+                        title: `كود خصم ${target.code}`,
+                        couponCode: target.code,
+                        couponLabel: cLabel,
+                        scopeLabel: sLabel
+                    }), true);
+                }
                 saveSettings();
                 renderAdminCouponsList();
-                showToast(target.active ? 'تم تفعيل الكود' : 'تم إيقاف الكود');
+                showToast(target.active ? 'تم تفعيل الكود وإرسال إشعار للزبائن 🔔' : 'تم إيقاف الكود');
             }
 
             function deleteAdminCoupon(couponId) {
@@ -6384,6 +6897,7 @@
                 renderProductsGrid();
                 updateCartBadges();
                 updateUnreadOrdersBadges();
+                updateHeaderNotifBadge();
                 renderAdminPricesList();
                 renderAdminOrdersList();
                 renderMyOrdersList();
@@ -9958,10 +10472,10 @@
                                         <button type="button" onclick="quickMoveProductCategory('${p.id}')" class="w-full rounded-xl bg-gold/15 border border-gold/45 hover:bg-gold hover:text-obsidian text-gold-light font-black text-[11px] py-1.5 active:scale-95 transition-all">نقل ⇄</button>
                                     </div>
                                 </div>
-                                <div id="quick-subcat-wrap-${p.id}" class="${(p.category === 'pc' || p.category === 'gamepass' || p.category === 'playstation') ? '' : 'hidden'}">
-                                    <label class="block text-[9px] font-bold ${p.category === 'pc' ? 'text-amber-300' : (p.category === 'playstation' ? 'text-blue-300' : 'text-xbox-neon')} mb-0.5">📂 القسم الفرعي:</label>
-                                    <select id="quick-subcat-${p.id}" class="w-full rounded-xl bg-obsidian border ${p.category === 'pc' ? 'border-amber-500/45' : (p.category === 'playstation' ? 'border-blue-500/45' : 'border-xbox-neon/45')} py-1.5 px-2 text-[11px] font-bold text-white focus:border-xbox-neon focus:outline-none">
-                                        ${(p.category === 'pc' ? PC_SUBCATEGORIES : (p.category === 'playstation' ? PLAYSTATION_SUBCATEGORIES : GAMEPASS_SUBCATEGORIES)).map(s => `<option value="${s.id}" ${s.id === (p.category === 'pc' ? normalizePcSubCategory(p.subCategory) : (p.category === 'playstation' ? normalizePlaystationSubCategory(p.subCategory) : normalizeGamepassSubCategory(p.subCategory))) ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('')}
+                                <div id="quick-subcat-wrap-${p.id}" class="${(p.category === 'pc' || p.category === 'gamepass' || p.category === 'playstation' || p.category === 'rentals') ? '' : 'hidden'}">
+                                    <label class="block text-[9px] font-bold ${p.category === 'pc' ? 'text-amber-300' : (p.category === 'playstation' ? 'text-blue-300' : (p.category === 'rentals' ? 'text-teal-300' : 'text-xbox-neon'))} mb-0.5">📂 القسم الفرعي:</label>
+                                    <select id="quick-subcat-${p.id}" class="w-full rounded-xl bg-obsidian border ${p.category === 'pc' ? 'border-amber-500/45' : (p.category === 'playstation' ? 'border-blue-500/45' : (p.category === 'rentals' ? 'border-teal-400/45' : 'border-xbox-neon/45'))} py-1.5 px-2 text-[11px] font-bold text-white focus:border-xbox-neon focus:outline-none">
+                                        ${(p.category === 'pc' ? PC_SUBCATEGORIES : (p.category === 'playstation' ? PLAYSTATION_SUBCATEGORIES : (p.category === 'rentals' ? RENTALS_SUBCATEGORIES : GAMEPASS_SUBCATEGORIES))).map(s => `<option value="${s.id}" ${s.id === (p.category === 'pc' ? normalizePcSubCategory(p.subCategory) : (p.category === 'playstation' ? normalizePlaystationSubCategory(p.subCategory) : (p.category === 'rentals' ? normalizeRentalsSubCategory(p.subCategory) : normalizeGamepassSubCategory(p.subCategory)))) ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('')}
                                     </select>
                                 </div>
                             </div>
@@ -9976,12 +10490,12 @@
                 const subEl = document.getElementById('quick-subcat-' + productId);
                 if (!catEl || !wrapEl || !subEl) return;
                 const val = catEl.value;
-                if (val === 'pc' || val === 'gamepass' || val === 'playstation') {
-                    const list = val === 'pc' ? PC_SUBCATEGORIES : (val === 'playstation' ? PLAYSTATION_SUBCATEGORIES : GAMEPASS_SUBCATEGORIES);
+                if (val === 'pc' || val === 'gamepass' || val === 'playstation' || val === 'rentals') {
+                    const list = val === 'pc' ? PC_SUBCATEGORIES : (val === 'playstation' ? PLAYSTATION_SUBCATEGORIES : (val === 'rentals' ? RENTALS_SUBCATEGORIES : GAMEPASS_SUBCATEGORIES));
                     const p = products.find(item => item.id === productId);
                     const curSub = (p && p.category === val)
-                        ? (val === 'pc' ? normalizePcSubCategory(p.subCategory) : (val === 'playstation' ? normalizePlaystationSubCategory(p.subCategory) : normalizeGamepassSubCategory(p.subCategory)))
-                        : (val === 'pc' ? 'pc_games' : (val === 'playstation' ? 'ps_games' : 'gp_new'));
+                        ? (val === 'pc' ? normalizePcSubCategory(p.subCategory) : (val === 'playstation' ? normalizePlaystationSubCategory(p.subCategory) : (val === 'rentals' ? normalizeRentalsSubCategory(p.subCategory) : normalizeGamepassSubCategory(p.subCategory))))
+                        : (val === 'pc' ? 'pc_games' : (val === 'playstation' ? 'ps_games' : (val === 'rentals' ? 'rent_xbox' : 'gp_new')));
                     subEl.innerHTML = list.map(s => `<option value="${s.id}" ${s.id === curSub ? 'selected' : ''}>${s.icon} ${s.name}</option>`).join('');
                     wrapEl.classList.remove('hidden');
                 } else {
@@ -9996,7 +10510,7 @@
                     ? normalizePcSubCategory(newSubCatId)
                     : (normCatId === 'gamepass'
                         ? normalizeGamepassSubCategory(newSubCatId)
-                        : (normCatId === 'playstation' ? normalizePlaystationSubCategory(newSubCatId) : ''));
+                        : (normCatId === 'playstation' ? normalizePlaystationSubCategory(newSubCatId) : (normCatId === 'rentals' ? normalizeRentalsSubCategory(newSubCatId) : '')));
                 const catChanged = p.category !== normCatId;
                 const subChanged = (p.subCategory || '') !== targetSub;
                 if (!catChanged && !subChanged) return false;
@@ -10028,7 +10542,7 @@
                 const subEl = document.getElementById('quick-subcat-' + productId);
                 if (!p || !catEl) return;
                 const newCatId = normalizeCategoryId(catEl.value);
-                const newSubId = (newCatId === 'pc' || newCatId === 'gamepass' || newCatId === 'playstation') && subEl ? subEl.value : '';
+                const newSubId = (newCatId === 'pc' || newCatId === 'gamepass' || newCatId === 'playstation' || newCatId === 'rentals') && subEl ? subEl.value : '';
                 const changed = applyCategoryChangeToProduct(p, newCatId, newSubId);
                 if (!changed) {
                     showToast('المنتج موجود بالفعل في هذا القسم');
@@ -10055,35 +10569,59 @@
                 const oldVal = oldEl ? oldEl.value.trim() : '';
                 const parsedOld = parseCleanNumericInput(oldVal);
                 const prevPrice = Number(p.price) || 0;
+                const prevOldPrice = Number(p.oldPrice) || 0;
+                const newOldPrice = (!isNaN(parsedOld) && parsedOld > 0) ? parsedOld : null;
                 const priceDidChange = prevPrice !== np;
+                const discountAdded = !priceDidChange && newOldPrice && newOldPrice > np && newOldPrice !== prevOldPrice;
                 p.price = np;
-                p.oldPrice = (!isNaN(parsedOld) && parsedOld > 0) ? parsedOld : null;
+                p.oldPrice = newOldPrice;
 
                 let movedCatName = '';
                 if (catEl && catEl.value) {
-                    const newSubId = (catEl.value === 'pc' || catEl.value === 'gamepass' || catEl.value === 'playstation') && subEl ? subEl.value : '';
+                    const newSubId = (catEl.value === 'pc' || catEl.value === 'gamepass' || catEl.value === 'playstation' || catEl.value === 'rentals') && subEl ? subEl.value : '';
                     if (applyCategoryChangeToProduct(p, catEl.value, newSubId)) {
                         movedCatName = getProductCategoryDisplayLabel(p);
                     }
                 }
 
+                let alertToSend = null;
+                if (priceDidChange) {
+                    alertToSend = createStoreAlertObject({
+                        type: np < prevPrice ? 'price_drop' : 'price_change',
+                        productId: p.id,
+                        title: p.title,
+                        category: p.category,
+                        oldPrice: prevPrice,
+                        newPrice: np,
+                        totalChangedCount: 1
+                    });
+                } else if (discountAdded) {
+                    alertToSend = createStoreAlertObject({
+                        type: 'discount_offer',
+                        productId: p.id,
+                        title: p.title,
+                        category: p.category,
+                        oldPrice: newOldPrice,
+                        newPrice: np,
+                        totalChangedCount: 1
+                    });
+                }
+
                 lastLocalProductsSaveAt = Date.now();
                 markAllCurrentProductsSeen();
                 refreshAllUI();
-                await saveProducts();
-                if (priceDidChange) {
-                    publishPriceChangeAlert(p, prevPrice, 1);
-                }
+                await saveProducts(alertToSend);
                 lastLocalProductsSaveAt = Date.now();
                 showToast(movedCatName
                     ? `تم التحديث ونقل المنتج إلى ${movedCatName} ✓`
-                    : (priceDidChange ? `تم تحديث السعر إلى ${formatPrice(np)} وإرسال إشعار للزبائن 🔔` : 'تم تحديث السعر إلى ' + formatPrice(np)));
+                    : (alertToSend ? `تم الحفظ (${formatPrice(np)}) وإرسال إشعار فوري للزبائن 🔔` : 'تم تحديث السعر إلى ' + formatPrice(np)));
             }
 
             async function saveAllQuickPrices() {
                 const rows = document.querySelectorAll('[data-quick-row]');
                 let updated = 0;
                 const priceChangedList = [];
+                const discountAddedList = [];
                 rows.forEach(row => {
                     const pid = row.getAttribute('data-quick-row');
                     const p = products.find(item => item.id === pid);
@@ -10098,15 +10636,18 @@
                     let rowChanged = false;
                     if (!isNaN(np) && np >= 0 && (np !== p.price || ov !== p.oldPrice)) {
                         const prevP = Number(p.price) || 0;
+                        const prevOldP = Number(p.oldPrice) || 0;
                         if (prevP !== np) {
                             priceChangedList.push({ product: p, oldPrice: prevP });
+                        } else if (ov && ov > np && ov !== prevOldP) {
+                            discountAddedList.push({ product: p, oldPrice: ov });
                         }
                         p.price = np;
                         p.oldPrice = ov;
                         rowChanged = true;
                     }
                     if (catEl && catEl.value) {
-                        const newSubId = (catEl.value === 'pc' || catEl.value === 'gamepass' || catEl.value === 'playstation') && subEl ? subEl.value : '';
+                        const newSubId = (catEl.value === 'pc' || catEl.value === 'gamepass' || catEl.value === 'playstation' || catEl.value === 'rentals') && subEl ? subEl.value : '';
                         if (applyCategoryChangeToProduct(p, catEl.value, newSubId)) {
                             rowChanged = true;
                         }
@@ -10115,16 +10656,39 @@
                 });
 
                 if (updated > 0) {
+                    let alertToSend = null;
+                    if (priceChangedList.length > 0) {
+                        priceChangedList.sort((a, b) => (a.product.price - a.oldPrice) - (b.product.price - b.oldPrice));
+                        const top = priceChangedList[0];
+                        alertToSend = createStoreAlertObject({
+                            type: top.product.price < top.oldPrice ? 'price_drop' : 'price_change',
+                            productId: top.product.id,
+                            title: top.product.title,
+                            category: top.product.category,
+                            oldPrice: top.oldPrice,
+                            newPrice: top.product.price,
+                            totalChangedCount: priceChangedList.length + discountAddedList.length
+                        });
+                    } else if (discountAddedList.length > 0) {
+                        const topD = discountAddedList[0];
+                        alertToSend = createStoreAlertObject({
+                            type: 'discount_offer',
+                            productId: topD.product.id,
+                            title: topD.product.title,
+                            category: topD.product.category,
+                            oldPrice: topD.oldPrice,
+                            newPrice: topD.product.price,
+                            totalChangedCount: discountAddedList.length
+                        });
+                    }
+
                     lastLocalProductsSaveAt = Date.now();
                     markAllCurrentProductsSeen();
                     refreshAllUI();
-                    await saveProducts();
-                    if (priceChangedList.length > 0) {
-                        publishPriceChangeAlert(priceChangedList[0].product, priceChangedList[0].oldPrice, priceChangedList.length);
-                    }
+                    await saveProducts(alertToSend);
                     lastLocalProductsSaveAt = Date.now();
-                    showToast(priceChangedList.length > 0
-                        ? `تم حفظ التعديلات (${updated} منتج) وإرسال إشعار للزبائن 🔔`
+                    showToast(alertToSend
+                        ? `تم حفظ التعديلات (${updated} منتج) وإرسال إشعار فوري للزبائن 🔔`
                         : `تم حفظ التعديلات (${updated} منتج) ✓`);
                 } else {
                     showToast('جميع الأسعار والأقسام محدثة بالفعل');
@@ -10432,30 +10996,54 @@
                 if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'جاري الحفظ...'; }
 
                 try {
+                    let alertToSend = null;
+                    if (!existing) {
+                        alertToSend = createStoreAlertObject({
+                            type: 'new_product',
+                            productId: updatedObj.id,
+                            title: updatedObj.title,
+                            category: updatedObj.category,
+                            oldPrice: Number(updatedObj.oldPrice) || 0,
+                            newPrice: Number(updatedObj.price) || 0
+                        });
+                    } else {
+                        const prevP = Number(existing.price) || 0;
+                        const newP = Number(updatedObj.price) || 0;
+                        const prevOldP = Number(existing.oldPrice) || 0;
+                        const newOldP = Number(updatedObj.oldPrice) || 0;
+                        if (prevP !== newP) {
+                            alertToSend = createStoreAlertObject({
+                                type: newP < prevP ? 'price_drop' : 'price_change',
+                                productId: updatedObj.id,
+                                title: updatedObj.title,
+                                category: updatedObj.category,
+                                oldPrice: prevP,
+                                newPrice: newP
+                            });
+                        } else if (newOldP > newP && newOldP !== prevOldP) {
+                            alertToSend = createStoreAlertObject({
+                                type: 'discount_offer',
+                                productId: updatedObj.id,
+                                title: updatedObj.title,
+                                category: updatedObj.category,
+                                oldPrice: newOldP,
+                                newPrice: newP
+                            });
+                        }
+                    }
+
                     lastLocalProductsSaveAt = Date.now();
                     markAllCurrentProductsSeen();
                     activeAdminPriceCategory = category;
-                    // تحديث الواجهة والصور فوراً بدون انتظار السيرفر
                     refreshAllUI();
-                    const fbRes = await saveProducts();
+                    const fbRes = await saveProducts(alertToSend);
                     lastLocalProductsSaveAt = Date.now();
-                    if (existing && Number(existing.price) !== Number(updatedObj.price)) {
-                        publishPriceChangeAlert(updatedObj, Number(existing.price), 1);
-                    }
-                    if (!existing) {
-                        fbPut('new_product_alert', {
-                            productId: updatedObj.id,
-                            title: updatedObj.title,
-                            price: updatedObj.price,
-                            category: updatedObj.category,
-                            createdAt: Date.now()
-                        });
-                        showNewProductArrivalBanner(updatedObj, { silent: false });
-                    }
                     if (fbRes && fbRes.ok) {
                         showToast(categoryChanged
                             ? `تم حفظ التعديلات ونقل المنتج إلى ${cat.name} ✓`
-                            : (existing ? 'تم حفظ تعديلات المنتج ورفعها أونلاين ✓' : '🔔 تمت إضافة المنتج الجديد وإرسال الإشعار أونلاين ✓'));
+                            : (existing
+                                ? (alertToSend ? '🔔 تم حفظ التعديلات وإرسال إشعار للزبائن أونلاين ✓' : 'تم حفظ تعديلات المنتج ورفعها أونلاين ✓')
+                                : '🔔 تمت إضافة المنتج الجديد وإرسال الإشعار لجميع الزبائن أونلاين ✓'));
                     } else {
                         showToast(existing ? 'تم الحفظ محلياً (تحقق من اتصال الإنترنت أو دخول Firebase)' : 'تمت الإضافة محلياً (تأكد من ربط حساب المدير في Firebase)', 'error');
                     }
@@ -10648,6 +11236,7 @@
                 selectPcSubCategory,
                 selectGamepassSubCategory,
                 selectPlaystationSubCategory,
+                selectRentalsSubCategory,
                 handleCategoryImageUpload,
                 resetCategoryImage,
                 toggleFormPcSubcategoryField,
@@ -10660,6 +11249,11 @@
                 hideFloatingPriceAlert,
                 testPriceNotificationDemo,
                 handleHeaderNotifClick,
+                openNotificationsModal,
+                closeNotificationsModal,
+                handleNotificationItemClick,
+                markAllNotificationsRead,
+                requestDeviceNotificationPermission,
                 closeProductDetails,
                 editProductFromDetails,
                 addToCart,
@@ -10867,6 +11461,7 @@
                 { id: 'my-orders-modal', close: closeMyOrdersModal },
                 { id: 'checkout-modal', close: closeCheckoutModal },
                 { id: 'product-details-modal', close: closeProductDetails },
+                { id: 'notifications-modal', close: closeNotificationsModal },
                 { id: 'payment-modal', close: closePaymentModal },
                 { id: 'support-modal', close: closeSupportModal }
             ];
@@ -11082,6 +11677,7 @@
                 refreshAllUI();
                 restorePendingAuthIfAny();
                 syncFromFirebase(true);
+                startFirebaseAlertsStream();
                 setInterval(function () {
                     if (!document.hidden && isUserTypingInField()) {
                         window.__hiPendingDeferredRefresh = true;
@@ -11107,6 +11703,7 @@
                         saveSessionViewState();
                     } else {
                         focusActiveOtpInputIfAny();
+                        if (!firebaseAlertsEventSource) startFirebaseAlertsStream();
                         flushSyncQueue().then(function () { syncFromFirebase(true); });
                     }
                 });
