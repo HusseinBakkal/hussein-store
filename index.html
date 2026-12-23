@@ -1568,7 +1568,7 @@
                         <span>الطلبات</span>
                         <span id="admin-tab-orders-badge" class="hidden absolute -top-1.5 -left-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center border border-obsidian">0</span>
                     </button>
-                    <button data-admin-tab="prices" onclick="switchAdminTab('prices')" class="admin-tab-btn rounded-xl py-2 px-1 text-[10px] font-extrabold bg-obsidian border border-slate-700 text-slate-300 transition-all">
+                    <button data-admin-tab="prices" onclick="openAdminPricesCategories()" class="admin-tab-btn rounded-xl py-2 px-1 text-[10px] font-extrabold bg-obsidian border border-slate-700 text-slate-300 transition-all">
                         تعديل الأسعار
                     </button>
                     <button data-admin-tab="editor" onclick="openProductEditorTab()" class="admin-tab-btn rounded-xl py-2 px-1 text-[10px] font-extrabold bg-obsidian border border-slate-700 text-slate-300 transition-all">
@@ -1613,54 +1613,65 @@
                     </div>
 
                     <!-- ========================================================= -->
-                    <!-- التبويب 2: تعديل الأسعار السريع (Quick Price Editor) -->
+                    <!-- التبويب 2: تعديل الأسعار السريع حسب القسم (Quick Price Editor by Category) -->
                     <!-- ========================================================= -->
                     <div id="admin-panel-prices" class="hidden space-y-3.5 pb-6">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button onclick="saveAllQuickPrices()" class="rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3 px-3 shadow-xbox active:scale-95 transition-transform">
-                                حفظ جميع الأسعار ✓
-                            </button>
-                            <button onclick="openProductEditorTab()" class="rounded-2xl bg-surface border border-xbox-neon/50 text-xbox-neon font-black text-xs py-3 px-3 active:scale-95 transition-transform">
-                                + إضافة منتج جديد
-                            </button>
+
+                        <!-- المرحلة 1: اختيار القسم المطلوب (بدون إظهار الكل) -->
+                        <div id="admin-prices-category-picker" class="space-y-3">
+                            <div class="rounded-2xl bg-surface border border-xbox-neon/40 p-3 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-black text-xbox-neon">📂 اختر القسم المطلوب</div>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">اضغط على أي قسم لعرض منتجاته وتعديل أسعارها بسهولة</p>
+                                </div>
+                                <button type="button" onclick="openProductEditorTab()" class="shrink-0 rounded-xl bg-xbox-neon/15 border border-xbox-neon/50 text-xbox-neon font-black text-[11px] px-3 py-2 active:scale-95 transition-transform">
+                                    + منتج
+                                </button>
+                            </div>
+
+                            <div id="admin-prices-categories-grid" class="grid grid-cols-2 gap-2.5"></div>
                         </div>
 
-                        <!-- خانة التعديل حسب القسم -->
-                        <div class="rounded-2xl bg-surface border border-xbox-neon/35 p-2.5 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <label for="admin-price-category-select" class="text-[11px] font-black text-xbox-neon flex items-center gap-1.5">
-                                    <span>📂 تعديل حسب القسم:</span>
-                                </label>
-                                <span id="admin-prices-filtered-count" class="rounded-full bg-obsidian border border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-300">0 منتج</span>
+                        <!-- المرحلة 2: عرض وتعديل منتجات القسم المختار فقط -->
+                        <div id="admin-prices-selected-view" class="hidden space-y-3">
+                            <!-- شريط القسم المختار + زر الرجوع للأقسام -->
+                            <div class="rounded-2xl bg-surface border border-xbox-neon/45 p-2.5 flex items-center justify-between gap-2">
+                                <button type="button" onclick="clearAdminPriceCategory()" class="shrink-0 rounded-xl bg-obsidian border border-slate-700 hover:border-xbox-neon text-slate-200 font-black text-[11px] px-3 py-2 flex items-center gap-1 active:scale-95 transition-all">
+                                    <span>↩️</span>
+                                    <span>الأقسام</span>
+                                </button>
+                                <div class="min-w-0 flex-1 text-center">
+                                    <div id="admin-selected-cat-title" class="text-xs font-black text-white truncate">القسم المختار</div>
+                                </div>
+                                <span id="admin-prices-filtered-count" class="shrink-0 rounded-full bg-xbox-neon/15 border border-xbox-neon/40 px-2.5 py-1 text-[10px] font-black text-xbox-neon">0 منتج</span>
                             </div>
-                            <select
-                                id="admin-price-category-select"
-                                onchange="setAdminPriceCategory(this.value)"
-                                class="w-full rounded-xl bg-obsidian border border-slate-700 py-2.5 px-3 text-xs font-extrabold text-white focus:border-xbox-neon focus:outline-none"
+
+                            <!-- أزرار الحفظ والإضافة داخل القسم -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="saveAllQuickPrices()" class="rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3 px-3 shadow-xbox active:scale-95 transition-transform">
+                                    حفظ أسعار القسم ✓
+                                </button>
+                                <button type="button" onclick="openProductEditorForCategory(activeAdminPriceCategory)" class="rounded-2xl bg-surface border border-xbox-neon/50 text-xbox-neon font-black text-xs py-3 px-3 active:scale-95 transition-transform">
+                                    + منتج بهذا القسم
+                                </button>
+                            </div>
+
+                            <!-- أزرار الفروع (تظهر فقط للأقسام التي تحتوي على فروع مثل تأجير ألعاب / PC / كيم باس / PlayStation) -->
+                            <div id="admin-price-subcategory-wrap" class="hidden rounded-2xl bg-surface border border-gold/40 p-2.5 space-y-2">
+                                <div class="text-[10px] font-black text-gold-light">🔀 اختر الفرع داخل القسم:</div>
+                                <div id="admin-price-subcategory-pills" class="grid grid-cols-2 gap-1.5"></div>
+                            </div>
+
+                            <input
+                                id="admin-search-input"
+                                type="text"
+                                placeholder="ابحث عن منتج داخل هذا القسم..."
+                                oninput="renderAdminPricesList()"
+                                class="w-full rounded-2xl bg-surface border border-slate-700 py-2.5 px-3.5 text-xs text-white placeholder-slate-400 focus:border-xbox-neon focus:outline-none"
                             >
-                                <option value="all">🎯 جميع الأقسام</option>
-                            </select>
-                            <div id="admin-price-subcategory-wrap" class="hidden pt-1">
-                                <label for="admin-price-subcategory-select" class="block text-[10px] font-black text-gold-light mb-1">🔀 اختر الفرع داخل القسم:</label>
-                                <select
-                                    id="admin-price-subcategory-select"
-                                    onchange="setAdminPriceSubCategory(this.value)"
-                                    class="w-full rounded-xl bg-obsidian border border-gold/45 py-2.5 px-3 text-xs font-extrabold text-white focus:border-gold focus:outline-none"
-                                >
-                                    <option value="all">📋 جميع الفروع</option>
-                                </select>
-                            </div>
+
+                            <div id="admin-prices-list" class="space-y-3"></div>
                         </div>
-
-                        <input
-                            id="admin-search-input"
-                            type="text"
-                            placeholder="ابحث عن لعبة داخل القسم المختار..."
-                            oninput="renderAdminPricesList()"
-                            class="w-full rounded-2xl bg-surface border border-slate-700 py-2.5 px-3.5 text-xs text-white placeholder-slate-400 focus:border-xbox-neon focus:outline-none"
-                        >
-
-                        <div id="admin-prices-list" class="space-y-3"></div>
                     </div>
 
                     <!-- ========================================================= -->
@@ -3221,8 +3232,11 @@
             let productSort = 'price_asc'; // 'price_asc' | 'price_desc' | 'most_requested'
             let productViewMode = 'large'; // 'large' | 'small'
             let activeOrderFilter = 'all';
-            let activeAdminPriceCategory = 'all';
+            let activeAdminPriceCategory = '';
             let activeAdminPriceSubCategory = 'all';
+            let activeAdminTab = 'orders';
+            let adminTabHistory = [];
+            let storeNavStack = [];
             let activeMyOrderFilter = 'all';
             let searchQuery = '';
             let isAdminUnlocked = false;
@@ -6905,6 +6919,7 @@
             }
 
             function resetToStoreHome() {
+                storeNavStack = [];
                 activeCategory = 'all';
                 activePcSubCategory = 'all';
                 activeGamepassSubCategory = 'all';
@@ -6956,9 +6971,51 @@
                 handleStoreSearch('');
             }
 
-            function selectCategory(catId) {
+            function getCurrentStoreNavSnapshot() {
+                return {
+                    category: activeCategory || 'all',
+                    pcSub: activePcSubCategory || 'all',
+                    gpSub: activeGamepassSubCategory || 'all',
+                    psSub: activePlaystationSubCategory || 'all',
+                    rentSub: activeRentalsSubCategory || 'all'
+                };
+            }
+
+            function isSameStoreNavSnapshot(a, b) {
+                if (!a || !b) return false;
+                return a.category === b.category &&
+                    a.pcSub === b.pcSub &&
+                    a.gpSub === b.gpSub &&
+                    a.psSub === b.psSub &&
+                    a.rentSub === b.rentSub;
+            }
+
+            function recordStoreNavStep(tag) {
+                const snap = getCurrentStoreNavSnapshot();
+                const last = storeNavStack.length > 0 ? storeNavStack[storeNavStack.length - 1] : null;
+                if (!isSameStoreNavSnapshot(snap, last)) {
+                    storeNavStack.push(snap);
+                    if (storeNavStack.length > 40) storeNavStack.shift();
+                }
+                pushBackState(tag || 'store');
+            }
+
+            function applyStoreNavSnapshot(snap) {
+                if (!snap) return;
+                activeCategory = snap.category || 'all';
+                activePcSubCategory = snap.pcSub || 'all';
+                activeGamepassSubCategory = snap.gpSub || 'all';
+                activePlaystationSubCategory = snap.psSub || 'all';
+                activeRentalsSubCategory = snap.rentSub || 'all';
+                renderCategoryPills();
+                renderPcSubCategoriesBar();
+                renderCategoryBanner();
+                renderProductsGrid();
+            }
+
+            function selectCategory(catId, skipHistory) {
                 const nextCat = catId || 'all';
-                if (nextCat !== 'all' && activeCategory === 'all') {
+                if (!skipHistory && nextCat !== 'all' && activeCategory === 'all') {
                     pushBackState('cat_' + nextCat);
                 }
                 if (nextCat !== 'pc') {
@@ -6974,6 +7031,7 @@
                     activeRentalsSubCategory = 'all';
                 }
                 activeCategory = nextCat;
+                storeNavStack = [];
                 renderCategoryPills();
                 renderPcSubCategoriesBar();
                 renderCategoryBanner();
@@ -10030,34 +10088,54 @@
             function openAdminDashboard(initialTab) {
                 if (!isAdminUnlocked) { openPinModal(); return; }
                 syncContactAndPaymentDisplays();
+                adminTabHistory = [];
                 if (initialTab === 'editor') {
                     openProductEditorFor(null);
                     return;
                 }
+                if (initialTab === 'prices') {
+                    activeAdminPriceCategory = '';
+                    activeAdminPriceSubCategory = 'all';
+                    const srch = document.getElementById('admin-search-input');
+                    if (srch) srch.value = '';
+                }
                 document.getElementById('admin-dashboard-modal').classList.remove('hidden');
-                switchAdminTab(initialTab || 'orders');
+                switchAdminTab(initialTab || 'orders', true);
             }
 
             function closeAdminDashboard() {
+                adminTabHistory = [];
                 document.getElementById('admin-dashboard-modal').classList.add('hidden');
             }
 
-            function switchAdminTab(tabName) {
+            function switchAdminTab(tabName, skipHistory) {
+                const nextTab = tabName || 'orders';
+                const modalEl = document.getElementById('admin-dashboard-modal');
+                const isOpen = modalEl && !modalEl.classList.contains('hidden');
+                if (!skipHistory && isOpen && activeAdminTab && activeAdminTab !== nextTab) {
+                    if (adminTabHistory[adminTabHistory.length - 1] !== activeAdminTab) {
+                        adminTabHistory.push(activeAdminTab);
+                        if (adminTabHistory.length > 20) adminTabHistory.shift();
+                    }
+                    pushBackState('admin_' + nextTab);
+                }
+                activeAdminTab = nextTab;
+
                 ['orders', 'prices', 'editor', 'settings'].forEach(t => {
                     const panel = document.getElementById('admin-panel-' + t);
-                    if (panel) panel.classList.toggle('hidden', t !== tabName);
+                    if (panel) panel.classList.toggle('hidden', t !== nextTab);
                 });
 
                 document.querySelectorAll('.admin-tab-btn').forEach(btn => {
-                    const isActive = btn.getAttribute('data-admin-tab') === tabName;
+                    const isActive = btn.getAttribute('data-admin-tab') === nextTab;
                     btn.className = isActive
                         ? 'admin-tab-btn relative rounded-xl py-2 px-1 text-[10px] font-black bg-xbox-neon text-obsidian transition-all'
                         : 'admin-tab-btn relative rounded-xl py-2 px-1 text-[10px] font-extrabold bg-obsidian border border-slate-700 text-slate-300 transition-all';
                 });
 
-                if (tabName === 'orders') renderAdminOrdersList();
-                if (tabName === 'prices') renderAdminPricesList();
-                if (tabName === 'settings') { syncContactAndPaymentDisplays(); renderAdminCategoryImagesList(); }
+                if (nextTab === 'orders') renderAdminOrdersList();
+                if (nextTab === 'prices') renderAdminPricesList();
+                if (nextTab === 'settings') { syncContactAndPaymentDisplays(); renderAdminCategoryImagesList(); }
             }
 
             /**
@@ -10297,9 +10375,34 @@
             /**
              * التبويب 2: تعديل الأسعار السريع (Quick Price Editor)
              */
-            function setAdminPriceCategory(catId) {
-                activeAdminPriceCategory = catId || 'all';
+            function openAdminPricesCategories() {
+                activeAdminPriceCategory = '';
                 activeAdminPriceSubCategory = 'all';
+                const srch = document.getElementById('admin-search-input');
+                if (srch) srch.value = '';
+                switchAdminTab('prices');
+            }
+
+            function clearAdminPriceCategory() {
+                activeAdminPriceCategory = '';
+                activeAdminPriceSubCategory = 'all';
+                const srch = document.getElementById('admin-search-input');
+                if (srch) srch.value = '';
+                renderAdminPricesList();
+            }
+
+            function setAdminPriceCategory(catId, skipHistory) {
+                if (!catId || catId === 'all') {
+                    clearAdminPriceCategory();
+                    return;
+                }
+                if (!skipHistory && catId !== activeAdminPriceCategory) {
+                    pushBackState('adm_cat_' + catId);
+                }
+                activeAdminPriceCategory = catId;
+                activeAdminPriceSubCategory = 'all';
+                const srch = document.getElementById('admin-search-input');
+                if (srch) srch.value = '';
                 renderAdminPricesList();
             }
 
@@ -10326,99 +10429,159 @@
                 if (catSelect && catId && catId !== 'all') {
                     catSelect.value = catId;
                 }
+                if (activeAdminPriceSubCategory && activeAdminPriceSubCategory !== 'all') {
+                    if (catId === 'pc') {
+                        const s = document.getElementById('form-pc-subcategory');
+                        if (s) s.value = activeAdminPriceSubCategory;
+                    } else if (catId === 'gamepass') {
+                        const s = document.getElementById('form-gp-subcategory');
+                        if (s) s.value = activeAdminPriceSubCategory;
+                    } else if (catId === 'playstation') {
+                        const s = document.getElementById('form-ps-subcategory');
+                        if (s) s.value = activeAdminPriceSubCategory;
+                    } else if (catId === 'rentals') {
+                        const s = document.getElementById('form-rent-subcategory');
+                        if (s) s.value = activeAdminPriceSubCategory;
+                    }
+                }
                 toggleFormPcSubcategoryField();
             }
 
+            function getAdminSubCategoryList(catId) {
+                if (catId === 'gamepass') return GAMEPASS_SUBCATEGORIES;
+                if (catId === 'pc') return PC_SUBCATEGORIES;
+                if (catId === 'playstation') return PLAYSTATION_SUBCATEGORIES;
+                if (catId === 'rentals') return RENTALS_SUBCATEGORIES;
+                return null;
+            }
+
+            function normalizeAdminProductSubCat(catId, subCategory) {
+                if (catId === 'pc') return normalizePcSubCategory(subCategory);
+                if (catId === 'playstation') return normalizePlaystationSubCategory(subCategory);
+                if (catId === 'rentals') return normalizeRentalsSubCategory(subCategory);
+                if (catId === 'gamepass') return normalizeGamepassSubCategory(subCategory);
+                return '';
+            }
+
+            function renderAdminPricesCategoryPicker() {
+                const grid = document.getElementById('admin-prices-categories-grid');
+                if (!grid) return;
+
+                grid.innerHTML = CATEGORIES.map(c => {
+                    const cnt = products.filter(p => p.category === c.id).length;
+                    const customImg = getCategoryCustomImage(c.id);
+                    const iconHtml = customImg
+                        ? `<img src="${escapeHTML(customImg)}" alt="" class="h-11 w-11 rounded-xl object-cover border border-slate-700/80">`
+                        : `<span class="flex h-11 w-11 items-center justify-center rounded-xl bg-obsidian border border-slate-700/80 text-xl">${c.icon}</span>`;
+                    return `
+                        <button type="button" onclick="setAdminPriceCategory('${c.id}')" class="rounded-2xl bg-surface border border-slate-700/90 hover:border-xbox-neon p-3 text-right flex flex-col justify-between gap-2.5 active:scale-[0.97] transition-all shadow-sm">
+                            <div class="flex items-center justify-between gap-2 w-full">
+                                ${iconHtml}
+                                <span class="rounded-full bg-xbox-neon/15 border border-xbox-neon/35 px-2 py-0.5 text-[10px] font-black text-xbox-neon">${cnt}</span>
+                            </div>
+                            <div class="space-y-0.5 w-full">
+                                <div class="text-xs font-black text-white leading-snug line-clamp-2">${escapeHTML(c.name)}</div>
+                                <div class="text-[10px] font-bold text-slate-400">اضغط لتعديل الأسعار ←</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
             function syncAdminPriceCategorySelect() {
-                const sel = document.getElementById('admin-price-category-select');
-                if (sel && document.activeElement !== sel) {
-                    const opts = [`<option value="all">🎯 جميع الأقسام (${products.length})</option>`].concat(
-                        CATEGORIES.map(c => {
-                            const cnt = products.filter(p => p.category === c.id).length;
-                            return `<option value="${c.id}">${c.icon} ${c.name} (${cnt})</option>`;
-                        })
-                    );
-                    sel.innerHTML = opts.join('');
-                    sel.value = activeAdminPriceCategory || 'all';
-                }
-
                 const subWrap = document.getElementById('admin-price-subcategory-wrap');
-                const subSel = document.getElementById('admin-price-subcategory-select');
-                if (!subWrap || !subSel) return;
+                const subPillsEl = document.getElementById('admin-price-subcategory-pills');
+                if (!subWrap || !subPillsEl) return;
 
-                let subList = null;
-                if (activeAdminPriceCategory === 'gamepass') {
-                    subList = GAMEPASS_SUBCATEGORIES;
-                } else if (activeAdminPriceCategory === 'pc') {
-                    subList = PC_SUBCATEGORIES;
-                } else if (activeAdminPriceCategory === 'playstation') {
-                    subList = PLAYSTATION_SUBCATEGORIES;
-                } else if (activeAdminPriceCategory === 'rentals') {
-                    subList = RENTALS_SUBCATEGORIES;
-                }
-
+                const subList = getAdminSubCategoryList(activeAdminPriceCategory);
                 if (!subList) {
                     subWrap.classList.add('hidden');
+                    subPillsEl.innerHTML = '';
                     activeAdminPriceSubCategory = 'all';
                     return;
                 }
 
                 subWrap.classList.remove('hidden');
-                if (document.activeElement !== subSel) {
-                    const catProds = products.filter(p => p.category === activeAdminPriceCategory);
-                    const subOpts = [`<option value="all">📋 جميع الفروع (${catProds.length})</option>`].concat(
-                        subList.map(s => {
-                            const cnt = catProds.filter(p => {
-                                const normSub = activeAdminPriceCategory === 'pc'
-                                    ? normalizePcSubCategory(p.subCategory)
-                                    : (activeAdminPriceCategory === 'playstation'
-                                        ? normalizePlaystationSubCategory(p.subCategory)
-                                        : (activeAdminPriceCategory === 'rentals'
-                                            ? normalizeRentalsSubCategory(p.subCategory)
-                                            : normalizeGamepassSubCategory(p.subCategory)));
-                                return normSub === s.id;
-                            }).length;
-                            return `<option value="${s.id}">${s.icon} ${s.name} (${cnt})</option>`;
-                        })
-                    );
-                    subSel.innerHTML = subOpts.join('');
-                    subSel.value = activeAdminPriceSubCategory || 'all';
-                }
+                const catProds = products.filter(p => p.category === activeAdminPriceCategory);
+                const pills = [{ id: 'all', name: 'كل الفروع', icon: '📋' }].concat(subList);
+                subPillsEl.innerHTML = pills.map(s => {
+                    const isActive = (activeAdminPriceSubCategory || 'all') === s.id;
+                    const cnt = s.id === 'all'
+                        ? catProds.length
+                        : catProds.filter(p => normalizeAdminProductSubCat(activeAdminPriceCategory, p.subCategory) === s.id).length;
+                    const btnCls = isActive
+                        ? 'bg-gold text-obsidian border-gold-light font-black shadow-gold'
+                        : 'bg-obsidian text-slate-200 border-slate-700 font-bold hover:border-gold/60';
+                    const cntCls = isActive
+                        ? 'bg-obsidian/20 text-obsidian'
+                        : 'bg-gold/15 text-gold-light';
+                    return `
+                        <button type="button" onclick="setAdminPriceSubCategory('${s.id}')" class="rounded-xl border px-2.5 py-2 text-[11px] flex items-center justify-between gap-1 active:scale-95 transition-all ${btnCls}">
+                            <span class="flex items-center gap-1 min-w-0">
+                                <span class="shrink-0">${s.icon}</span>
+                                <span class="truncate">${escapeHTML(s.name)}</span>
+                            </span>
+                            <span class="shrink-0 rounded-full px-1.5 text-[10px] ${cntCls}">${cnt}</span>
+                        </button>
+                    `;
+                }).join('');
             }
 
             function renderAdminPricesList() {
+                const pickerEl = document.getElementById('admin-prices-category-picker');
+                const selectedEl = document.getElementById('admin-prices-selected-view');
                 const container = document.getElementById('admin-prices-list');
                 if (!container) return;
 
+                // إذا لم يُختر قسم بعد، نعرض شبكة الأقسام فقط بدون إظهار كل المنتجات
+                const isValidCat = Boolean(activeAdminPriceCategory && activeAdminPriceCategory !== 'all' && CATEGORIES.some(c => c.id === activeAdminPriceCategory));
+                if (!isValidCat) {
+                    activeAdminPriceCategory = '';
+                    activeAdminPriceSubCategory = 'all';
+                    if (pickerEl) pickerEl.classList.remove('hidden');
+                    if (selectedEl) selectedEl.classList.add('hidden');
+                    renderAdminPricesCategoryPicker();
+                    container.innerHTML = '';
+                    return;
+                }
+
+                if (pickerEl) pickerEl.classList.add('hidden');
+                if (selectedEl) selectedEl.classList.remove('hidden');
+
+                const selectedCat = getCategoryById(activeAdminPriceCategory);
+                const titleEl = document.getElementById('admin-selected-cat-title');
+                if (titleEl) titleEl.textContent = `${selectedCat.icon} ${selectedCat.name}`;
+                const searchInput = document.getElementById('admin-search-input');
+                if (searchInput) searchInput.placeholder = `ابحث داخل ${selectedCat.name}...`;
+
                 syncAdminPriceCategorySelect();
 
-                const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+                const q = (searchInput?.value || '').trim().toLowerCase();
                 const list = products.filter(p => {
-                    const matchCat = activeAdminPriceCategory === 'all' || p.category === activeAdminPriceCategory;
+                    if (p.category !== activeAdminPriceCategory) return false;
                     let matchSub = true;
-                    if (activeAdminPriceCategory === 'gamepass' && activeAdminPriceSubCategory !== 'all') {
-                        matchSub = normalizeGamepassSubCategory(p.subCategory) === activeAdminPriceSubCategory;
-                    } else if (activeAdminPriceCategory === 'pc' && activeAdminPriceSubCategory !== 'all') {
-                        matchSub = normalizePcSubCategory(p.subCategory) === activeAdminPriceSubCategory;
-                    } else if (activeAdminPriceCategory === 'playstation' && activeAdminPriceSubCategory !== 'all') {
-                        matchSub = normalizePlaystationSubCategory(p.subCategory) === activeAdminPriceSubCategory;
-                    } else if (activeAdminPriceCategory === 'rentals' && activeAdminPriceSubCategory !== 'all') {
-                        matchSub = normalizeRentalsSubCategory(p.subCategory) === activeAdminPriceSubCategory;
+                    if (activeAdminPriceSubCategory && activeAdminPriceSubCategory !== 'all') {
+                        const subList = getAdminSubCategoryList(activeAdminPriceCategory);
+                        if (subList) {
+                            matchSub = normalizeAdminProductSubCat(activeAdminPriceCategory, p.subCategory) === activeAdminPriceSubCategory;
+                        }
                     }
                     const matchQ = !q ||
                         p.title.toLowerCase().includes(q) ||
-                        getCategoryById(p.category).name.toLowerCase().includes(q);
-                    return matchCat && matchSub && matchQ;
+                        getProductCategoryDisplayLabel(p).toLowerCase().includes(q);
+                    return matchSub && matchQ;
                 });
 
                 const countBadge = document.getElementById('admin-prices-filtered-count');
                 if (countBadge) countBadge.textContent = list.length + ' منتج';
 
                 if (list.length === 0) {
-                    const addInCatBtn = activeAdminPriceCategory !== 'all'
-                        ? `<button type="button" onclick="openProductEditorForCategory('${activeAdminPriceCategory}')" class="mt-3 rounded-xl bg-xbox-neon/15 border border-xbox-neon/45 text-xbox-neon font-black text-[11px] px-4 py-2 active:scale-95">+ إضافة منتج في هذا القسم</button>`
-                        : '';
-                    container.innerHTML = `<div class="rounded-2xl bg-surface border border-slate-800 p-6 text-center text-xs text-slate-400"><div>لا توجد منتجات في هذا القسم حالياً.</div>${addInCatBtn}</div>`;
+                    container.innerHTML = `
+                        <div class="rounded-2xl bg-surface border border-slate-800 p-6 text-center text-xs text-slate-400">
+                            <div>لا توجد منتجات في ${escapeHTML(selectedCat.name)} حالياً.</div>
+                            <button type="button" onclick="openProductEditorForCategory('${activeAdminPriceCategory}')" class="mt-3 rounded-xl bg-xbox-neon/15 border border-xbox-neon/45 text-xbox-neon font-black text-[11px] px-4 py-2 active:scale-95">+ إضافة منتج في هذا القسم</button>
+                        </div>
+                    `;
                     return;
                 }
 
@@ -11294,6 +11457,8 @@
                 closeMyOrdersModal,
                 setMyOrderFilter,
                 renderMyOrdersList,
+                openAdminPricesCategories,
+                clearAdminPriceCategory,
                 setAdminPriceCategory,
                 setAdminPriceSubCategory,
                 openProductEditorForCategory,
@@ -11449,9 +11614,16 @@
             // =================================================================
             // دعم زر الرجوع في أندرويد للتنقل بين القوائم والنوافذ بدون الحاجة لزر X
             // =================================================================
+            function closeSharedMethodTermsPopup() {
+                const modal = document.getElementById('shared-method-terms-modal');
+                if (modal) modal.classList.add('hidden');
+            }
+
             const MODAL_BACK_PRIORITY = [
                 { id: 'receipt-lightbox-modal', close: closeReceiptLightbox },
                 { id: 'confirm-modal', close: closeConfirmModal },
+                { id: 'notifications-modal', close: closeNotificationsModal },
+                { id: 'shared-method-terms-modal', close: closeSharedMethodTermsPopup },
                 { id: 'pin-modal', close: closePinModal },
                 { id: 'order-completed-modal', close: closeOrderCompletedModal },
                 { id: 'admin-dashboard-modal', close: closeAdminDashboard },
@@ -11461,7 +11633,6 @@
                 { id: 'my-orders-modal', close: closeMyOrdersModal },
                 { id: 'checkout-modal', close: closeCheckoutModal },
                 { id: 'product-details-modal', close: closeProductDetails },
-                { id: 'notifications-modal', close: closeNotificationsModal },
                 { id: 'payment-modal', close: closePaymentModal },
                 { id: 'support-modal', close: closeSupportModal }
             ];
@@ -11523,14 +11694,68 @@
                 ensureBackSentinel();
 
                 try {
-                    // 1. إغلاق النوافذ المفتوحة خطوة بخطوة حسب الأولوية
+                    // 1. الرجوع خطوة بخطوة داخل النوافذ المفتوحة حسب الأولوية
                     for (let i = 0; i < MODAL_BACK_PRIORITY.length; i++) {
                         const m = MODAL_BACK_PRIORITY[i];
                         const el = document.getElementById(m.id);
                         if (el && !el.classList.contains('hidden')) {
+                            // أ) خطوات الرجوع داخل لوحة الإدارة (قسم قسم وتبويب تبويب)
+                            if (m.id === 'admin-dashboard-modal') {
+                                if (activeAdminTab === 'prices') {
+                                    const admSearch = document.getElementById('admin-search-input');
+                                    if (admSearch && admSearch.value.trim() !== '') {
+                                        admSearch.value = '';
+                                        renderAdminPricesList();
+                                        return;
+                                    }
+                                    if (activeAdminPriceCategory && activeAdminPriceCategory !== 'all') {
+                                        clearAdminPriceCategory();
+                                        return;
+                                    }
+                                } else if (activeAdminTab === 'orders') {
+                                    const ordSearch = document.getElementById('admin-orders-search');
+                                    if (ordSearch && ordSearch.value.trim() !== '') {
+                                        ordSearch.value = '';
+                                        renderAdminOrdersList();
+                                        return;
+                                    }
+                                    if (activeOrderFilter && activeOrderFilter !== 'all') {
+                                        setOrderFilter('all');
+                                        return;
+                                    }
+                                }
+                                if (adminTabHistory.length > 0) {
+                                    const prevTab = adminTabHistory.pop();
+                                    switchAdminTab(prevTab, true);
+                                    return;
+                                }
+                            }
+
+                            // ب) خطوات الرجوع داخل نافذة طلباتي
+                            if (m.id === 'my-orders-modal') {
+                                const mySearch = document.getElementById('my-orders-search');
+                                if (mySearch && mySearch.value.trim() !== '') {
+                                    mySearch.value = '';
+                                    renderMyOrdersList();
+                                    return;
+                                }
+                                if (activeMyOrderFilter && activeMyOrderFilter !== 'all') {
+                                    setMyOrderFilter('all');
+                                    return;
+                                }
+                            }
+
+                            // ج) خطوات الرجوع داخل نافذة حساب الزبون
                             if (m.id === 'customer-auth-modal') {
                                 const resetView = document.getElementById('customer-reset-view');
                                 if (resetView && !resetView.classList.contains('hidden')) {
+                                    const step2 = document.getElementById('reset-step2-box');
+                                    if (step2 && !step2.classList.contains('hidden')) {
+                                        step2.classList.add('hidden');
+                                        const step1 = document.getElementById('reset-step1-box');
+                                        if (step1) step1.classList.remove('hidden');
+                                        return;
+                                    }
                                     closeForgotPasswordView();
                                     return;
                                 }
@@ -11545,25 +11770,45 @@
                                     return;
                                 }
                                 const profView = document.getElementById('customer-profile-view');
-                                if (profView && !profView.classList.contains('hidden') && activeProfileTab !== 'overview') {
-                                    switchProfileTab('overview');
-                                    return;
+                                if (profView && !profView.classList.contains('hidden')) {
+                                    const secVerify = document.getElementById('security-2fa-verify-box');
+                                    if (secVerify && !secVerify.classList.contains('hidden')) {
+                                        cancelEnableTwoFactor();
+                                        return;
+                                    }
+                                    const secDisable = document.getElementById('security-2fa-disable-confirm');
+                                    if (secDisable && !secDisable.classList.contains('hidden')) {
+                                        toggleDisable2FABox(false);
+                                        return;
+                                    }
+                                    if (activeProfileTab !== 'overview') {
+                                        switchProfileTab('overview');
+                                        return;
+                                    }
                                 }
                             }
+
                             if (typeof m.close === 'function') m.close();
                             else el.classList.add('hidden');
                             return;
                         }
                     }
 
-                    // 2. إذا كان المستخدم داخل قسم معين أو بحث، ارجع للصفحة الرئيسية للمتجر
-                    if (activeCategory !== 'all' || (searchQuery && searchQuery.trim() !== '')) {
-                        resetToStoreHome();
+                    // 2. إذا كان هناك نص بحث في المتجر، امسح البحث فقط مع البقاء في نفس القسم
+                    if (searchQuery && searchQuery.trim() !== '') {
+                        clearStoreSearch();
                         return;
                     }
 
-                    // 3. في الصفحة الرئيسية للمتجر: البقاء داخل التطبيق بدون إظهار أي نافذة خروج
-                    resetToStoreHome();
+                    // 3. إذا كان المستخدم داخل أي قسم أو فرع، ارجع مباشرة إلى الأقسام الرئيسية للمتجر
+                    if (activeCategory !== 'all') {
+                        selectCategory('all', true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+
+                    // 5. في الشاشة الرئيسية للمتجر: البقاء داخل التطبيق بدون إغلاقه
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                 } finally {
                     setTimeout(function () { isHandlingBackPop = false; }, 120);
                 }
