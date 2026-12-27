@@ -14,8 +14,9 @@
     <meta property="og:title" content="متجر حسين عيسى | ألعاب وحسابات Xbox • PS5 • PC">
     <meta property="og:description" content="ألعاب، حسابات مملوكة، مشترك شخصين، مشترك طريقة تشغيل، تأجير ألعاب XBOX و PS5-PS4، واشتراكات كيم باس بتسليم فوري ومضمون.">
     <meta property="og:type" content="website">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23107C10'/%3E%3Cstop offset='60%25' stop-color='%2322c55e'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ccircle cx='64' cy='64' r='36' fill='none' stroke='%23ffffff' stroke-width='8'/%3E%3Cpath d='M42 42c15 9 29 25 44 44M86 42c-15 9-29 25-44 44' fill='none' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23107C10'/%3E%3Cstop offset='60%25' stop-color='%2322c55e'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ccircle cx='64' cy='64' r='36' fill='none' stroke='%23ffffff' stroke-width='8'/%3E%3Cpath d='M42 42c15 9 29 25 44 44M86 42c-15 9-29 25-44 44' fill='none' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
     <title>متجر حسين عيسى | ألعاب وحسابات Xbox • PS5 • PC</title>
 
     <!-- منع الشاشة البيضاء نهائياً على الأجهزة الضعيفة: رسم الخلفية الداكنة فوراً قبل تحميل أي ملف خارجي -->
@@ -610,6 +611,23 @@
                 <button onclick="openUpdateLink()" class="shrink-0 rounded-2xl bg-gradient-to-r from-gold to-gold-light text-obsidian font-black text-xs px-3.5 py-2.5 shadow-gold active:scale-95 transition-transform">
                     تحديث الآن
                 </button>
+            </div>
+
+            <!-- شريط تفعيل إشعارات الجهاز الحقيقية (شريط الإشعارات العلوي) -->
+            <div id="device-notif-enable-banner" class="hidden rounded-3xl bg-gradient-to-l from-sky-500/20 via-surface to-surface border border-sky-400/55 p-3.5 shadow-telegram flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="h-11 w-11 shrink-0 rounded-2xl bg-sky-500/20 border border-sky-400/45 flex items-center justify-center text-xl">🔔</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-black text-sky-300">فعّل إشعارات الجهاز لتصلك العروض!</div>
+                        <p id="device-notif-banner-sub" class="text-[11px] text-slate-300 leading-snug mt-0.5">استلم تنبيهات التخفيضات والمنتجات الجديدة مباشرة على شاشة جهازك.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="requestDeviceNotificationPermission()" class="rounded-2xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-[11px] px-3.5 py-2 shadow-xbox active:scale-95 transition-transform">
+                        تفعيل 🔔
+                    </button>
+                    <button type="button" onclick="dismissDeviceNotifBanner()" aria-label="إغلاق" class="p-1.5 rounded-xl bg-obsidian/80 border border-slate-700 text-slate-400 hover:text-white active:scale-95">✕</button>
+                </div>
             </div>
 
             <!-- شريط إشعار توفر منتج جديد للزبائن -->
@@ -2055,8 +2073,36 @@
                                 </div>
                             </div>
 
+                            <div class="pt-2 border-t border-slate-800 space-y-2.5">
+                                <h5 class="text-xs font-black text-xbox-neon">🔔 إشعارات الجهاز وشاشة القفل (OneSignal — مجاني)</h5>
+                                <p class="text-[10px] text-slate-400 leading-relaxed">
+                                    لوصول إشعارات التخفيضات والمنتجات الجديدة إلى شاشة قفل الأندرويد والآيفون والكمبيوتر حتى عند إغلاق المتصفح، ضع مفاتيح <span dir="ltr" class="text-xbox-neon font-bold">OneSignal</span> هنا (يُحفظ مفتاح REST محلياً على جهاز الإدارة فقط للأمان).
+                                </p>
+                                <div>
+                                    <label for="setting-onesignal-appid-input" class="block text-[11px] font-bold text-slate-300 mb-1">OneSignal App ID:</label>
+                                    <input id="setting-onesignal-appid-input" type="text" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" class="w-full rounded-xl bg-obsidian border border-slate-700 py-2.5 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
+                                </div>
+                                <div>
+                                    <label for="setting-onesignal-rest-input" class="block text-[11px] font-bold text-slate-300 mb-1">OneSignal REST API Key (محفوظ بجهازك فقط):</label>
+                                    <input id="setting-onesignal-rest-input" type="password" dir="ltr" autocomplete="off" placeholder="os_v2_app_..." class="w-full rounded-xl bg-obsidian border border-slate-700 py-2.5 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
+                                </div>
+                            </div>
+
                             <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3 shadow-xbox active:scale-95 transition-all">
                                 حفظ الإعدادات والتحديثات
+                            </button>
+                        </form>
+
+                        <!-- إرسال إشعار فوري مخصص لكل أجهزة الزبائن -->
+                        <form onsubmit="sendCustomBroadcastNotification(event)" class="rounded-3xl bg-surface border border-xbox-neon/45 p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-xs font-black text-xbox-neon">📣 إرسال إشعار فوري لجميع الزبائن</h4>
+                                <button type="button" onclick="sendTestDeviceNotification()" class="rounded-xl bg-obsidian border border-xbox-neon/40 text-xbox-neon font-bold text-[10px] px-2.5 py-1 active:scale-95">تجربة على جهازي 🔔</button>
+                            </div>
+                            <input id="broadcast-notif-title" type="text" required placeholder="عنوان الإشعار (مثال: 🔥 تخفيضات نهاية الأسبوع!)" class="w-full rounded-xl bg-obsidian border border-slate-700 py-2.5 px-3 text-xs font-bold text-white placeholder-slate-500 focus:border-xbox-neon focus:outline-none">
+                            <textarea id="broadcast-notif-body" rows="2" required placeholder="نص الإشعار الذي سيظهر على أجهزة الزبائن..." class="w-full rounded-xl bg-obsidian border border-slate-700 py-2 px-3 text-xs text-white placeholder-slate-500 focus:border-xbox-neon focus:outline-none resize-none"></textarea>
+                            <button id="broadcast-notif-submit-btn" type="submit" class="w-full rounded-xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-2.5 shadow-xbox active:scale-95 transition-all">
+                                إرسال الإشعار الآن 🚀
                             </button>
                         </form>
 
@@ -2728,14 +2774,17 @@
                     </button>
                 </div>
 
-                <!-- شريط تفعيل إشعارات الجهاز -->
-                <div id="notif-permission-bar" class="hidden px-4 py-2.5 bg-xbox-neon/10 border-b border-xbox-neon/30 flex items-center justify-between gap-2">
-                    <div class="text-[11px] font-bold text-xbox-neon leading-snug">
-                        فعّل إشعارات الجهاز لتصلك التخفيضات والمنتجات الجديدة فوراً
+                <!-- شريط حالة وتفعيل إشعارات الجهاز (شريط الإشعارات العلوي) -->
+                <div id="notif-permission-bar" class="px-4 py-2.5 bg-obsidian/90 border-b border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="notif-device-status-text" class="text-[11px] font-bold text-xbox-neon leading-snug">
+                            جاري فحص حالة إشعارات الجهاز...
+                        </div>
+                        <button id="notif-device-action-btn" type="button" onclick="requestDeviceNotificationPermission()" class="shrink-0 rounded-xl bg-xbox-neon text-obsidian font-black text-[11px] px-3 py-1.5 active:scale-95 transition-transform">
+                            تفعيل 🔔
+                        </button>
                     </div>
-                    <button type="button" onclick="requestDeviceNotificationPermission()" class="shrink-0 rounded-xl bg-xbox-neon text-obsidian font-black text-[11px] px-3 py-1.5 active:scale-95 transition-transform">
-                        تفعيل 🔔
-                    </button>
+                    <div id="notif-device-extra-tip" class="hidden text-[10px] text-amber-300 leading-relaxed"></div>
                 </div>
 
                 <div id="notifications-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
@@ -2829,6 +2878,8 @@
                 seenPriceAlertId: 'hussein_issa_xbox_seen_price_alert_id_v1',
                 readAlertIds: 'hussein_issa_xbox_read_alert_ids_v2',
                 poppedAlertIds: 'hussein_issa_xbox_popped_alert_ids_v2',
+                oneSignalRestKey: 'hussein_issa_xbox_onesignal_rest_key_v1',
+                notifPromptDismissedAt: 'hussein_issa_xbox_notif_prompt_dismissed_v1',
                 products: 'hussein_issa_xbox_products_v6',
                 settings: 'hussein_issa_xbox_settings_v6',
                 orders: 'hussein_issa_xbox_orders_v6',
@@ -2868,6 +2919,7 @@
                 imgbbApiKey: '',
                 cloudinaryCloudName: '',
                 cloudinaryUploadPreset: '',
+                oneSignalAppId: '',
                 coupons: [],
                 categoryImages: {},
                 storeAlerts: [],
@@ -3923,6 +3975,14 @@
                     const ids = items.map(a => a.id);
                     markAlertIdsPopped(ids);
                     markAlertIdsRead(ids);
+                    // إذا كان OneSignal مربوطاً في الإدارة، أرسل إشعار شاشة قفل حقيقي لجميع الأجهزة فوراً
+                    try {
+                        const firstAlert = items[0];
+                        if (firstAlert && typeof sendOneSignalPushBroadcast === 'function') {
+                            const disp = formatAlertDisplay(firstAlert);
+                            sendOneSignalPushBroadcast(disp.sysTitle, disp.sysBody, firstAlert.productId || '');
+                        }
+                    } catch (e) {}
                 }
             }
 
@@ -3945,6 +4005,20 @@
                 const cat = getCategoryById((prod && prod.category) || alertObj.category || 'buy');
                 const oldP = Number(alertObj.oldPrice) || 0;
                 const newP = Number(alertObj.newPrice) || (prod ? Number(prod.price) || 0 : 0);
+
+                if (type === 'broadcast') {
+                    return {
+                        icon: '📣',
+                        label: '📣 إعلان من متجر حسين عيسى',
+                        title: alertObj.title || 'إعلان جديد',
+                        meta: alertObj.scopeLabel || alertObj.couponLabel || 'اضغط لتصفح أحدث العروض',
+                        sysTitle: alertObj.title || '📣 متجر حسين عيسى',
+                        sysBody: alertObj.scopeLabel || alertObj.couponLabel || 'توجد عروض وتحديثات جديدة في المتجر الآن',
+                        actionLabel: 'فتح ↗',
+                        isCoupon: false,
+                        product: null
+                    };
+                }
 
                 if (type === 'coupon') {
                     const scope = alertObj.scopeLabel ? ` • ${alertObj.scopeLabel}` : '';
@@ -4043,24 +4117,158 @@
                 } catch (e) {}
             }
 
-            function dispatchSystemNotification(title, body, tag, onClickFn) {
+            let storeSwRegistration = null;
+            let oneSignalInitializedAppId = '';
+            let oneSignalScriptLoading = false;
+
+            function getStoredOneSignalRestKey() {
+                try { return (localStorage.getItem(STORAGE_KEYS.oneSignalRestKey) || '').trim(); } catch (e) { return ''; }
+            }
+
+            function saveStoredOneSignalRestKey(val) {
                 try {
-                    if (navigator.vibrate) navigator.vibrate([160, 80, 160]);
+                    const clean = String(val || '').trim();
+                    if (clean) localStorage.setItem(STORAGE_KEYS.oneSignalRestKey, clean);
+                    else localStorage.removeItem(STORAGE_KEYS.oneSignalRestKey);
                 } catch (e) {}
-                // 1. واجهة أندرويد المدمجة (إن وجدت في أداة APK)
+            }
+
+            function isIOSDevice() {
+                const ua = navigator.userAgent || '';
+                return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            }
+
+            function isStandalonePWA() {
+                try {
+                    return Boolean(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true);
+                } catch (e) { return false; }
+            }
+
+            async function registerStoreServiceWorker() {
+                if (!('serviceWorker' in navigator)) return null;
+                if (!/^https?:$/i.test(window.location.protocol)) return null;
+                try {
+                    const existing = await navigator.serviceWorker.getRegistration('./');
+                    if (existing) {
+                        storeSwRegistration = existing;
+                        return existing;
+                    }
+                    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+                    storeSwRegistration = reg;
+                    return reg;
+                } catch (e) {
+                    try {
+                        const readyReg = await navigator.serviceWorker.ready;
+                        storeSwRegistration = readyReg;
+                        return readyReg;
+                    } catch (err) {
+                        return null;
+                    }
+                }
+            }
+
+            function initOneSignalWebPush() {
+                const appId = String(storeSettings.oneSignalAppId || '').trim();
+                if (!appId || !/^https?:$/i.test(window.location.protocol)) return;
+                if (oneSignalInitializedAppId === appId) return;
+                oneSignalInitializedAppId = appId;
+
+                window.OneSignalDeferred = window.OneSignalDeferred || [];
+                window.OneSignalDeferred.push(async function (OneSignal) {
+                    try {
+                        await OneSignal.init({
+                            appId: appId,
+                            serviceWorkerPath: './OneSignalSDKWorker.js',
+                            serviceWorkerUpdaterPath: './OneSignalSDKWorker.js',
+                            serviceWorkerParam: { scope: './' },
+                            notifyButton: { enable: false },
+                            allowLocalhostAsSecureOrigin: true
+                        });
+                        updateDeviceNotifUI();
+                    } catch (e) {}
+                });
+
+                if (!oneSignalScriptLoading && !document.getElementById('onesignal-sdk-v16')) {
+                    oneSignalScriptLoading = true;
+                    const s = document.createElement('script');
+                    s.id = 'onesignal-sdk-v16';
+                    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+                    s.defer = true;
+                    document.head.appendChild(s);
+                }
+            }
+
+            async function sendOneSignalPushBroadcast(title, body, productId) {
+                const appId = String(storeSettings.oneSignalAppId || '').trim();
+                const restKey = getStoredOneSignalRestKey();
+                if (!appId || !restKey) return { ok: false, reason: 'not_configured' };
+                try {
+                    const targetUrl = (/^https?:$/i.test(window.location.protocol))
+                        ? (window.location.origin + window.location.pathname)
+                        : '';
+                    const payload = {
+                        app_id: appId,
+                        included_segments: ['All'],
+                        headings: { ar: title, en: title },
+                        contents: { ar: body, en: body },
+                        chrome_web_icon: targetUrl ? new URL('./icon.png', targetUrl).href : undefined,
+                        url: targetUrl || undefined,
+                        data: productId ? { productId: productId } : {}
+                    };
+                    const authHeader = restKey.startsWith('Key ') || restKey.startsWith('Basic ')
+                        ? restKey
+                        : ('Key ' + restKey);
+                    const res = await fetch('https://api.onesignal.com/notifications', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json; charset=utf-8',
+                            'Authorization': authHeader
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    return { ok: Boolean(res && res.ok), status: res ? res.status : 0 };
+                } catch (e) {
+                    return { ok: false, reason: 'network' };
+                }
+            }
+
+            async function dispatchSystemNotification(title, body, tag, onClickFn, productId) {
+                try {
+                    if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+                } catch (e) {}
+
+                // 1. واجهة أندرويد المدمجة داخل APK (إن وُجدت)
                 try {
                     if (window.Android && typeof window.Android.showNotification === 'function') {
                         window.Android.showNotification(title, body);
-                        return;
+                        return true;
                     }
                 } catch (e) {}
-                if (!('Notification' in window) || Notification.permission !== 'granted') return;
-                // 2. استخدام Service Worker إن كان مفعّلاً، وإلا الرجوع إلى new Notification بدون تكرار
+
+                if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+
+                const notifOptions = {
+                    body: body,
+                    icon: './icon.png',
+                    badge: './icon.png',
+                    tag: tag || ('hi_notif_' + Date.now()),
+                    renotify: true,
+                    silent: false,
+                    vibrate: [200, 100, 200],
+                    dir: 'rtl',
+                    lang: 'ar',
+                    data: {
+                        url: './index.html',
+                        productId: productId || ''
+                    }
+                };
+
                 const showDirectFallback = function () {
                     try {
                         const notif = new Notification(title, {
                             body: body,
-                            tag: tag,
+                            icon: './icon.png',
+                            tag: notifOptions.tag,
                             renotify: true,
                             silent: false
                         });
@@ -4069,26 +4277,110 @@
                             if (typeof onClickFn === 'function') onClickFn();
                             notif.close();
                         };
-                    } catch (e) {}
+                        return true;
+                    } catch (e) {
+                        return false;
+                    }
                 };
+
+                // 2. استخدام Service Worker المسجّل (الطريقة الرسمية والوحيدة المدعومة على أندرويد Chrome و iPhone PWA)
                 try {
-                    if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistration === 'function') {
-                        navigator.serviceWorker.getRegistration().then(function (reg) {
-                            if (reg && typeof reg.showNotification === 'function') {
-                                reg.showNotification(title, {
-                                    body: body,
-                                    tag: tag,
-                                    renotify: true,
-                                    silent: false
-                                }).catch(showDirectFallback);
-                            } else {
-                                showDirectFallback();
-                            }
-                        }).catch(showDirectFallback);
-                        return;
+                    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+                        let reg = storeSwRegistration || await navigator.serviceWorker.getRegistration('./') || await navigator.serviceWorker.getRegistration();
+                        if (!reg) {
+                            reg = await registerStoreServiceWorker();
+                        }
+                        if (!reg && navigator.serviceWorker.ready) {
+                            reg = await Promise.race([
+                                navigator.serviceWorker.ready,
+                                new Promise(resolve => setTimeout(() => resolve(null), 1500))
+                            ]);
+                        }
+                        if (reg && typeof reg.showNotification === 'function') {
+                            await reg.showNotification(title, notifOptions);
+                            return true;
+                        }
+                        if (reg && reg.active && typeof reg.active.postMessage === 'function') {
+                            reg.active.postMessage({
+                                type: 'SHOW_STORE_NOTIFICATION',
+                                title: title,
+                                body: body,
+                                icon: './icon.png',
+                                badge: './icon.png',
+                                tag: notifOptions.tag,
+                                productId: productId || ''
+                            });
+                            return true;
+                        }
                     }
                 } catch (e) {}
-                showDirectFallback();
+
+                return showDirectFallback();
+            }
+
+            async function sendTestDeviceNotification() {
+                if (!('Notification' in window)) {
+                    if (isIOSDevice() && !isStandalonePWA()) {
+                        showToast('على الآيفون: اضغط مشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» لتفعيل إشعارات الجهاز', 'error');
+                    } else {
+                        showToast('هذا المتصفح لا يدعم إشعارات الجهاز — افتح المتجر عبر Chrome أو Safari', 'error');
+                    }
+                    return;
+                }
+                if (Notification.permission !== 'granted') {
+                    await requestDeviceNotificationPermission();
+                    return;
+                }
+                const sent = await dispatchSystemNotification(
+                    '🔔 تجربة إشعار — متجر حسين عيسى',
+                    'ممتاز! إشعارات الجهاز تعمل بنجاح وستصلك التخفيضات والمنتجات الجديدة هنا فوراً ✓',
+                    'hi_test_' + Date.now()
+                );
+                if (sent) {
+                    showToast('تم إرسال الإشعار إلى شريط إشعارات جهازك العلوي ✓');
+                } else {
+                    showToast('تأكد من رفع ملف sw.js بجانب index.html وتفعيل الإشعارات من إعدادات المتصفح', 'error');
+                }
+            }
+
+            async function sendCustomBroadcastNotification(e) {
+                e.preventDefault();
+                const titleIn = document.getElementById('broadcast-notif-title');
+                const bodyIn = document.getElementById('broadcast-notif-body');
+                const btn = document.getElementById('broadcast-notif-submit-btn');
+                const title = (titleIn?.value || '').trim();
+                const body = (bodyIn?.value || '').trim();
+                if (!title || !body) {
+                    showToast('يرجى كتابة عنوان ونص الإشعار', 'error');
+                    return;
+                }
+                if (btn) { btn.disabled = true; btn.textContent = 'جاري الإرسال...'; }
+                try {
+                    const alertObj = createStoreAlertObject({
+                        type: 'broadcast',
+                        title: title,
+                        scopeLabel: body
+                    });
+                    queueStoreAlertsIntoSettings(alertObj, false);
+                    markAlertIdsPopped([alertObj.id]);
+                    markAlertIdsRead([alertObj.id]);
+                    await saveSettings();
+
+                    const osRes = await sendOneSignalPushBroadcast(title, body, '');
+                    await dispatchSystemNotification(title, body, 'broadcast_' + alertObj.id);
+
+                    if (titleIn) titleIn.value = '';
+                    if (bodyIn) bodyIn.value = '';
+                    if (osRes && osRes.ok) {
+                        showToast('تم إرسال الإشعار الفوري لجميع أجهزة الزبائن (شاشة القفل + المتجر) 🚀');
+                    } else if (storeSettings.oneSignalAppId && !getStoredOneSignalRestKey()) {
+                        showToast('تم نشر الإشعار داخل المتجر — ضع OneSignal REST API Key لإرساله لشاشة القفل');
+                    } else {
+                        showToast('تم إرسال الإشعار لجميع الزبائن بنجاح ✓');
+                    }
+                } finally {
+                    if (btn) { btn.disabled = false; btn.textContent = 'إرسال الإشعار الآن 🚀'; }
+                }
             }
 
             function triggerBrowserSystemNotification(prod) {
@@ -4225,7 +4517,8 @@
                         'alert_' + alertObj.id,
                         function () {
                             handleAlertNavigation(alertObj);
-                        }
+                        },
+                        alertObj.productId || ''
                     );
                 }
             }
@@ -4386,11 +4679,7 @@
                 const container = document.getElementById('notifications-list');
                 if (!container) return;
 
-                const permBar = document.getElementById('notif-permission-bar');
-                if (permBar) {
-                    const needPerm = ('Notification' in window) && Notification.permission === 'default';
-                    permBar.classList.toggle('hidden', !needPerm);
-                }
+                updateDeviceNotifUI();
 
                 const alerts = getStoreAlertsList();
                 const readSet = getReadAlertIdsSet();
@@ -4471,30 +4760,149 @@
                 showToast('تم تحديد جميع الإشعارات كمقروءة ✓');
             }
 
-            async function requestDeviceNotificationPermission() {
-                if (!('Notification' in window)) {
-                    showToast('إشعارات المتجر الداخلية مفعّلة تلقائياً على جهازك 🔔');
+            function dismissDeviceNotifBanner() {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.notifPromptDismissedAt, String(Date.now()));
+                } catch (e) {}
+                const el = document.getElementById('device-notif-enable-banner');
+                if (el) el.classList.add('hidden');
+            }
+
+            function updateDeviceNotifUI() {
+                const topBanner = document.getElementById('device-notif-enable-banner');
+                const topSub = document.getElementById('device-notif-banner-sub');
+                const statusEl = document.getElementById('notif-device-status-text');
+                const btnEl = document.getElementById('notif-device-action-btn');
+                const tipEl = document.getElementById('notif-device-extra-tip');
+
+                const hasWebNotif = ('Notification' in window);
+                const perm = hasWebNotif ? Notification.permission : 'unsupported';
+                const iosBrowser = isIOSDevice() && !isStandalonePWA();
+                const isApkWebView = isRunningInsideAndroidApkWebView();
+
+                let dismissedRecently = false;
+                try {
+                    const dAt = Number(localStorage.getItem(STORAGE_KEYS.notifPromptDismissedAt) || 0);
+                    dismissedRecently = dAt > 0 && (Date.now() - dAt) < (24 * 3600 * 1000);
+                } catch (e) {}
+
+                if (topBanner) {
+                    const showTop = !dismissedRecently && !isApkWebView && (
+                        (hasWebNotif && perm === 'default') ||
+                        (iosBrowser && !hasWebNotif)
+                    );
+                    topBanner.classList.toggle('hidden', !showTop);
+                    if (topSub && iosBrowser) {
+                        topSub.textContent = 'على الآيفون: أضف المتجر للشاشة الرئيسية (مشاركة ⬆️ ← إضافة للشاشة الرئيسية) ثم فعّل الإشعارات.';
+                    }
+                }
+
+                if (!statusEl || !btnEl) return;
+                if (tipEl) { tipEl.classList.add('hidden'); tipEl.textContent = ''; }
+
+                if (window.Android && typeof window.Android.showNotification === 'function') {
+                    statusEl.className = 'text-[11px] font-black text-xbox-neon leading-snug';
+                    statusEl.textContent = '✓ إشعارات تطبيق الأندرويد مفعّلة على جهازك';
+                    btnEl.textContent = 'تجربة 🔔';
+                    btnEl.onclick = sendTestDeviceNotification;
                     return;
                 }
-                if (Notification.permission === 'granted') {
-                    showToast('إشعارات الجهاز مفعّلة بالفعل 🔔');
-                    renderNotificationsList();
+
+                if (iosBrowser) {
+                    statusEl.className = 'text-[11px] font-bold text-sky-300 leading-snug';
+                    statusEl.textContent = '📱 لتفعيل إشعارات جهاز الآيفون:';
+                    btnEl.textContent = 'الطريقة';
+                    btnEl.onclick = function () {
+                        showToast('في Safari اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»، وافتح المتجر من الأيقونة لتفعيل الإشعارات');
+                    };
+                    if (tipEl) {
+                        tipEl.textContent = 'اضغط زر المشاركة ⬆️ في Safari ← اختر «إضافة إلى الشاشة الرئيسية» ← افتح المتجر من الأيقونة واضغط «تفعيل 🔔».';
+                        tipEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if (!hasWebNotif) {
+                    statusEl.className = 'text-[11px] font-bold text-amber-300 leading-snug';
+                    statusEl.textContent = '⚠️ هذا التطبيق/المتصفح لا يدعم إشعارات النظام المباشرة';
+                    btnEl.textContent = 'افتح بالمتصفح';
+                    btnEl.onclick = function () {
+                        showToast('افتح رابط المتجر في Chrome أو Safari لتفعيل إشعارات الجهاز على الشريط العلوي');
+                    };
+                    return;
+                }
+
+                if (perm === 'granted') {
+                    statusEl.className = 'text-[11px] font-black text-xbox-neon leading-snug';
+                    statusEl.textContent = '✓ إشعارات الجهاز مفعّلة على شريط الإشعارات العلوي';
+                    btnEl.textContent = 'تجربة 🔔';
+                    btnEl.onclick = sendTestDeviceNotification;
+                } else if (perm === 'denied') {
+                    statusEl.className = 'text-[11px] font-bold text-rose-300 leading-snug';
+                    statusEl.textContent = '🚫 إشعارات الجهاز محظورة من إعدادات المتصفح';
+                    btnEl.textContent = 'كيف أفعلها؟';
+                    btnEl.onclick = function () {
+                        showToast('اضغط أيقونة القفل 🔒 بجانب رابط الموقع بالأعلى ← الأذونات ← الإشعارات ← سماح');
+                    };
+                    if (tipEl) {
+                        tipEl.textContent = 'لتشغيلها: اضغط على القفل 🔒 بجانب رابط الموقع في الأعلى ← الإشعارات ← اختر «سماح» ثم حدّث الصفحة.';
+                        tipEl.classList.remove('hidden');
+                    }
+                } else {
+                    statusEl.className = 'text-[11px] font-bold text-xbox-neon leading-snug';
+                    statusEl.textContent = '🔔 فعّل إشعارات الجهاز لتصلك العروض على شاشة هاتفك';
+                    btnEl.textContent = 'تفعيل الآن 🔔';
+                    btnEl.onclick = requestDeviceNotificationPermission;
+                }
+            }
+
+            async function requestDeviceNotificationPermission() {
+                if (isIOSDevice() && !isStandalonePWA() && !('Notification' in window)) {
+                    showToast('على الآيفون: اضغط مشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» لتفعيل إشعارات الجهاز');
+                    updateDeviceNotifUI();
+                    return;
+                }
+                if (!('Notification' in window)) {
+                    showToast('افتح رابط المتجر عبر Chrome أو Safari لتفعيل إشعارات الجهاز 🔔');
+                    updateDeviceNotifUI();
                     return;
                 }
                 if (Notification.permission === 'denied') {
-                    showToast('تم حظر الإشعارات من إعدادات المتصفح — يمكنك تفعيلها من إعدادات التطبيق', 'error');
+                    showToast('الإشعارات محظورة — اضغط علامة القفل 🔒 بجانب الرابط واختر السماح للإشعارات', 'error');
+                    updateDeviceNotifUI();
                     return;
                 }
+
                 try {
-                    const perm = await Notification.requestPermission();
-                    renderNotificationsList();
+                    if (!storeSettings.oneSignalAppId) {
+                        await registerStoreServiceWorker();
+                    }
+                    let perm = Notification.permission;
+                    if (perm !== 'granted') {
+                        perm = await Notification.requestPermission();
+                    }
+                    // اشتراك OneSignal تلقائياً إذا كان مفعّلاً
+                    if (perm === 'granted' && storeSettings.oneSignalAppId && window.OneSignalDeferred) {
+                        window.OneSignalDeferred.push(async function (OneSignal) {
+                            try {
+                                await OneSignal.User.PushSubscription.optIn();
+                            } catch (e) {}
+                        });
+                    }
+                    updateDeviceNotifUI();
                     if (perm === 'granted') {
                         showToast('تم تفعيل إشعارات الجهاز بنجاح! 🔔');
+                        await dispatchSystemNotification(
+                            '✅ تم تفعيل إشعارات متجر حسين عيسى',
+                            'ستصلك الآن جميع التخفيضات والمنتجات الجديدة مباشرة على شريط إشعارات جهازك 🔔',
+                            'hi_enabled_' + Date.now()
+                        );
                     } else {
-                        showToast('ستظل إشعارات المتجر الداخلية تصلك تلقائياً 🔔');
+                        showToast('لم يتم منح إذن الإشعارات — ستظهر الإشعارات داخل المتجر فقط');
                     }
                 } catch (e) {
-                    showToast('إشعارات المتجر الداخلية مفعّلة تلقائياً 🔔');
+                    updateDeviceNotifUI();
+                    showToast('تعذّر طلب إذن الإشعارات من هذا المتصفح', 'error');
                 }
             }
 
@@ -5197,6 +5605,10 @@
                 const cldPreset = document.getElementById('setting-cld-preset-input');
                 setInputSafe(cldName, storeSettings.cloudinaryCloudName || '');
                 setInputSafe(cldPreset, storeSettings.cloudinaryUploadPreset || '');
+                const osAppIn = document.getElementById('setting-onesignal-appid-input');
+                const osRestIn = document.getElementById('setting-onesignal-rest-input');
+                setInputSafe(osAppIn, storeSettings.oneSignalAppId || '');
+                setInputSafe(osRestIn, getStoredOneSignalRestKey());
 
                 renderAppUpdateUI();
                 renderAdminCouponsList();
@@ -11343,6 +11755,9 @@
                 storeSettings.imgbbApiKey = (document.getElementById('setting-imgbb-key-input')?.value || '').trim();
                 storeSettings.cloudinaryCloudName = (document.getElementById('setting-cld-name-input')?.value || '').trim();
                 storeSettings.cloudinaryUploadPreset = (document.getElementById('setting-cld-preset-input')?.value || '').trim();
+                storeSettings.oneSignalAppId = (document.getElementById('setting-onesignal-appid-input')?.value || '').trim();
+                saveStoredOneSignalRestKey(document.getElementById('setting-onesignal-rest-input')?.value || '');
+                if (storeSettings.oneSignalAppId) initOneSignalWebPush();
                 saveSettings();
                 refreshAllUI();
                 showToast('تم حفظ إعدادات الدفع والتواصل');
@@ -11498,6 +11913,9 @@
                 handleNotificationItemClick,
                 markAllNotificationsRead,
                 requestDeviceNotificationPermission,
+                dismissDeviceNotifBanner,
+                sendTestDeviceNotification,
+                sendCustomBroadcastNotification,
                 closeProductDetails,
                 editProductFromDetails,
                 addToCart,
@@ -12008,7 +12426,23 @@
                 updateAdminModeUI();
                 refreshAllUI();
                 restorePendingAuthIfAny();
-                syncFromFirebase(true);
+                updateDeviceNotifUI();
+                if (storeSettings.oneSignalAppId) {
+                    initOneSignalWebPush();
+                } else {
+                    registerStoreServiceWorker();
+                }
+                if ('serviceWorker' in navigator && typeof navigator.serviceWorker.addEventListener === 'function') {
+                    navigator.serviceWorker.addEventListener('message', function (ev) {
+                        if (ev && ev.data && ev.data.type === 'OPEN_PRODUCT_FROM_NOTIF' && ev.data.productId) {
+                            openProductDetails(ev.data.productId);
+                        }
+                    });
+                }
+                syncFromFirebase(true).then(function () {
+                    if (storeSettings.oneSignalAppId) initOneSignalWebPush();
+                    updateDeviceNotifUI();
+                });
                 startFirebaseAlertsStream();
                 setInterval(function () {
                     if (!document.hidden && isUserTypingInField()) {
