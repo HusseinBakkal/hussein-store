@@ -2086,6 +2086,17 @@
                                     <label for="setting-onesignal-rest-input" class="block text-[11px] font-bold text-slate-300 mb-1">OneSignal REST API Key (محفوظ بجهازك فقط):</label>
                                     <input id="setting-onesignal-rest-input" type="password" dir="ltr" autocomplete="off" placeholder="os_v2_app_..." class="w-full rounded-xl bg-obsidian border border-slate-700 py-2.5 px-3 text-xs font-bold text-white focus:border-xbox-neon focus:outline-none">
                                 </div>
+                                <!-- لوحة فحص وتشخيص إشعارات الأجهزة المباشرة -->
+                                <div id="admin-push-diag-box" class="rounded-2xl bg-obsidian border border-slate-700/90 p-2.5 space-y-1.5 text-[10px] leading-relaxed">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-black text-sky-300">🩺 حالة نظام إشعارات الأجهزة:</span>
+                                        <button type="button" onclick="refreshAdminPushDiagnostics()" class="rounded-lg bg-surface border border-slate-700 px-2 py-0.5 text-[10px] font-bold text-slate-200 active:scale-95">تحديث الفحص</button>
+                                    </div>
+                                    <div id="admin-push-diag-lines" class="space-y-1 text-slate-300">جاري الفحص...</div>
+                                    <button type="button" onclick="runFullPushSystemTest()" class="w-full mt-1 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-black text-[11px] py-2 active:scale-95 transition-all">
+                                        🚀 اختبار إرسال إشعار حقيقي الآن (OneSignal + الجهاز)
+                                    </button>
+                                </div>
                             </div>
 
                             <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-xbox to-xbox-neon text-obsidian font-black text-xs py-3 shadow-xbox active:scale-95 transition-all">
@@ -3975,14 +3986,6 @@
                     const ids = items.map(a => a.id);
                     markAlertIdsPopped(ids);
                     markAlertIdsRead(ids);
-                    // إذا كان OneSignal مربوطاً في الإدارة، أرسل إشعار شاشة قفل حقيقي لجميع الأجهزة فوراً
-                    try {
-                        const firstAlert = items[0];
-                        if (firstAlert && typeof sendOneSignalPushBroadcast === 'function') {
-                            const disp = formatAlertDisplay(firstAlert);
-                            sendOneSignalPushBroadcast(disp.sysTitle, disp.sysBody, firstAlert.productId || '');
-                        }
-                    } catch (e) {}
                 }
             }
 
@@ -4120,6 +4123,8 @@
             let storeSwRegistration = null;
             let oneSignalInitializedAppId = '';
             let oneSignalScriptLoading = false;
+            let oneSignalIsReady = false;
+            let lastPushDiagSummary = 'لم يتم إرسال إشعار Push بعد في هذه الجلسة';
 
             function getStoredOneSignalRestKey() {
                 try { return (localStorage.getItem(STORAGE_KEYS.oneSignalRestKey) || '').trim(); } catch (e) { return ''; }
@@ -4147,13 +4152,19 @@
             async function registerStoreServiceWorker() {
                 if (!('serviceWorker' in navigator)) return null;
                 if (!/^https?:$/i.test(window.location.protocol)) return null;
+                // إذا كان OneSignal مفعّلاً، نترك OneSignalSDKWorker.js يتولى نفس النطاق بدون تضارب
+                const hasOs = Boolean(String(storeSettings.oneSignalAppId || '').trim());
+                const workerFile = hasOs ? './OneSignalSDKWorker.js' : './sw.js';
                 try {
                     const existing = await navigator.serviceWorker.getRegistration('./');
                     if (existing) {
-                        storeSwRegistration = existing;
-                        return existing;
+                        const scriptUrl = (existing.active && existing.active.scriptURL) || (existing.installing && existing.installing.scriptURL) || '';
+                        if (!hasOs || scriptUrl.indexOf('OneSignalSDKWorker') !== -1) {
+                            storeSwRegistration = existing;
+                            return existing;
+                        }
                     }
-                    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+                    const reg = await navigator.serviceWorker.register(workerFile, { scope: './' });
                     storeSwRegistration = reg;
                     return reg;
                 } catch (e) {
@@ -4184,8 +4195,21 @@
                             notifyButton: { enable: false },
                             allowLocalhostAsSecureOrigin: true
                         });
+                        oneSignalIsReady = true;
+                        // إذا كان المستخدم قد منح الإذن مسبقاً، تأكد من اشتراكه تلقائياً في OneSignal
+                        if (('Notification' in window) && Notification.permission === 'granted') {
+                            try {
+                                if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+                                    await OneSignal.User.PushSubscription.optIn();
+                                }
+                            } catch (optErr) {}
+                        }
                         updateDeviceNotifUI();
-                    } catch (e) {}
+                        refreshAdminPushDiagnostics();
+                    } catch (e) {
+                        lastPushDiagSummary = 'خطأ تهيئة OneSignal: ' + (e && e.message ? e.message : 'تحقق من App ID ورابط الموقع');
+                        refreshAdminPushDiagnostics();
+                    }
                 });
 
                 if (!oneSignalScriptLoading && !document.getElementById('onesignal-sdk-v16')) {
@@ -4201,35 +4225,163 @@
             async function sendOneSignalPushBroadcast(title, body, productId) {
                 const appId = String(storeSettings.oneSignalAppId || '').trim();
                 const restKey = getStoredOneSignalRestKey();
-                if (!appId || !restKey) return { ok: false, reason: 'not_configured' };
-                try {
-                    const targetUrl = (/^https?:$/i.test(window.location.protocol))
-                        ? (window.location.origin + window.location.pathname)
-                        : '';
-                    const payload = {
-                        app_id: appId,
-                        included_segments: ['All'],
-                        headings: { ar: title, en: title },
-                        contents: { ar: body, en: body },
-                        chrome_web_icon: targetUrl ? new URL('./icon.png', targetUrl).href : undefined,
-                        url: targetUrl || undefined,
-                        data: productId ? { productId: productId } : {}
-                    };
-                    const authHeader = restKey.startsWith('Key ') || restKey.startsWith('Basic ')
-                        ? restKey
-                        : ('Key ' + restKey);
-                    const res = await fetch('https://api.onesignal.com/notifications', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json; charset=utf-8',
-                            'Authorization': authHeader
-                        },
-                        body: JSON.stringify(payload)
-                    });
-                    return { ok: Boolean(res && res.ok), status: res ? res.status : 0 };
-                } catch (e) {
-                    return { ok: false, reason: 'network' };
+                if (!appId || !restKey) {
+                    lastPushDiagSummary = !appId
+                        ? 'OneSignal App ID غير مدخل بعد (الإشعارات تعمل داخل المتصفح المفتوح فقط)'
+                        : 'OneSignal REST API Key غير مدخل في جهاز الإدارة';
+                    refreshAdminPushDiagnostics();
+                    return { ok: false, reason: 'not_configured', error: lastPushDiagSummary };
                 }
+
+                const targetUrl = (/^https?:$/i.test(window.location.protocol))
+                    ? (window.location.origin + window.location.pathname)
+                    : '';
+                const iconUrl = targetUrl ? new URL('./icon.png', targetUrl).href : undefined;
+
+                // تحضير رأس المصادقة (يدعم مفاتيح OneSignal الجديدة os_v2_ والمفاتيح القديمة)
+                const authCandidates = [];
+                if (restKey.startsWith('Key ') || restKey.startsWith('Basic ')) {
+                    authCandidates.push(restKey);
+                } else if (restKey.startsWith('os_v2_')) {
+                    authCandidates.push('Key ' + restKey);
+                } else {
+                    authCandidates.push('Key ' + restKey, 'Basic ' + restKey);
+                }
+
+                // تجربة شرائح المشتركين القياسية في OneSignal v16 والإصدارات السابقة
+                const segmentCandidates = ['Total Subscriptions', 'Subscribed Users', 'All'];
+                const endpoint = 'https://api.onesignal.com/notifications';
+
+                let lastErr = 'فشل الاتصال بـ OneSignal';
+                let lastStatus = 0;
+
+                for (let aIdx = 0; aIdx < authCandidates.length; aIdx++) {
+                    const authHeader = authCandidates[aIdx];
+                    for (let sIdx = 0; sIdx < segmentCandidates.length; sIdx++) {
+                        const segName = segmentCandidates[sIdx];
+                        const payload = {
+                            app_id: appId,
+                            target_channel: 'push',
+                            included_segments: [segName],
+                            headings: { ar: title, en: title },
+                            contents: { ar: body, en: body },
+                            chrome_web_icon: iconUrl,
+                            url: targetUrl || undefined,
+                            web_url: targetUrl || undefined,
+                            priority: 10,
+                            data: productId ? { productId: productId } : {}
+                        };
+                        try {
+                            const res = await fetch(endpoint, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json; charset=utf-8',
+                                    'Authorization': authHeader
+                                },
+                                body: JSON.stringify(payload)
+                            });
+                            lastStatus = res.status;
+                            let jsonData = {};
+                            try { jsonData = await res.json(); } catch (e) {}
+
+                            if (res.ok && jsonData && !jsonData.errors) {
+                                const rec = Number(jsonData.recipients) || 0;
+                                lastPushDiagSummary = `✅ تم الإرسال عبر OneSignal (${segName}) — المعرّف: ${jsonData.id || 'OK'}` + (rec > 0 ? ` — المستلمون: ${rec}` : '');
+                                refreshAdminPushDiagnostics();
+                                return { ok: true, id: jsonData.id || '', recipients: rec, segment: segName, status: res.status };
+                            }
+
+                            // في حالة عدم وجود مشتركين بعد، OneSignal يرجع errors مثل ["All included players are not subscribed"]
+                            const errText = Array.isArray(jsonData && jsonData.errors)
+                                ? jsonData.errors.join(' | ')
+                                : (jsonData && jsonData.errors ? JSON.stringify(jsonData.errors) : ('HTTP ' + res.status));
+                            lastErr = errText;
+
+                            if (res.status === 401 || res.status === 403) {
+                                break; // جرّب صيغة المصادقة التالية
+                            }
+                            if (/not subscribed|0 recipients/i.test(errText)) {
+                                lastPushDiagSummary = '⚠️ OneSignal مربوط صحيح، لكن لا يوجد أجهزة مشتركة بعد — اضغط «تفعيل 🔔» في المتجر أولاً';
+                                refreshAdminPushDiagnostics();
+                                return { ok: false, reason: 'no_subscribers', error: lastPushDiagSummary, status: res.status };
+                            }
+                            if (!/segment|invalid/i.test(errText)) {
+                                break;
+                            }
+                        } catch (e) {
+                            lastErr = 'خطأ شبكة أو حظر اتصال مع OneSignal';
+                            break;
+                        }
+                    }
+                }
+
+                lastPushDiagSummary = '❌ فشل OneSignal: ' + lastErr;
+                refreshAdminPushDiagnostics();
+                return { ok: false, reason: 'api_error', error: lastErr, status: lastStatus };
+            }
+
+            async function refreshAdminPushDiagnostics() {
+                const linesEl = document.getElementById('admin-push-diag-lines');
+                if (!linesEl) return;
+
+                const proto = window.location ? window.location.protocol : '';
+                const hasWebNotif = ('Notification' in window);
+                const perm = hasWebNotif ? Notification.permission : 'غير مدعوم في WebView';
+                const permLabel = perm === 'granted' ? '✅ مسموح (Granted)' : (perm === 'denied' ? '🚫 محظور (Denied)' : (perm === 'default' ? '⏳ لم يُفعّل بعد' : '⚠️ غير مدعوم داخل هذا التطبيق'));
+
+                let swLabel = '❌ غير مسجّل';
+                if ('serviceWorker' in navigator && /^https?:$/i.test(proto)) {
+                    try {
+                        const reg = await navigator.serviceWorker.getRegistration('./') || await navigator.serviceWorker.getRegistration();
+                        if (reg) {
+                            const sUrl = (reg.active && reg.active.scriptURL) || (reg.installing && reg.installing.scriptURL) || '';
+                            const shortName = sUrl ? sUrl.split('/').pop() : 'SW';
+                            swLabel = `✅ شغّال (${shortName})`;
+                        }
+                    } catch (e) {}
+                } else if (!/^https?:$/i.test(proto)) {
+                    swLabel = '⚠️ مفتوح كملف محلي (افتحه من رابط GitHub)';
+                }
+
+                const hasAppId = Boolean(String(storeSettings.oneSignalAppId || '').trim());
+                const hasRest = Boolean(getStoredOneSignalRestKey());
+                const osCfgLabel = (hasAppId && hasRest)
+                    ? '✅ App ID و REST Key جاهزان'
+                    : (hasAppId ? '⚠️ App ID موجود، ينقص REST API Key' : '❌ غير مربوط بعد (أدخل App ID و REST Key)');
+
+                linesEl.innerHTML = `
+                    <div>• <strong>إذن إشعارات المتصفح:</strong> ${escapeHTML(permLabel)}</div>
+                    <div>• <strong>Service Worker:</strong> ${escapeHTML(swLabel)}</div>
+                    <div>• <strong>ربط OneSignal:</strong> ${escapeHTML(osCfgLabel)}</div>
+                    <div class="pt-1 border-t border-slate-800 text-gold-light">• <strong>آخر نتيجة إرسال:</strong> ${escapeHTML(lastPushDiagSummary)}</div>
+                `;
+            }
+
+            async function runFullPushSystemTest() {
+                if (('Notification' in window) && Notification.permission !== 'granted') {
+                    await requestDeviceNotificationPermission();
+                }
+                const title = '🔔 اختبار إشعار — متجر حسين عيسى';
+                const body = 'إذا وصلك هذا الإشعار في الشريط العلوي لجهازك فالنظام يعمل 100% ✓';
+
+                const osRes = await sendOneSignalPushBroadcast(title, body, '');
+                if (osRes && osRes.ok) {
+                    showToast('✅ تم إرسال إشعار OneSignal الحقيقي لجميع الأجهزة المشتركة!');
+                    refreshAdminPushDiagnostics();
+                    return;
+                }
+
+                const localOk = await dispatchSystemNotification(title, body, 'hi_full_test_' + Date.now());
+                if (osRes && osRes.reason === 'no_subscribers') {
+                    showToast('OneSignal مربوط لكن لا يوجد أجهزة مشتركة بعد — افتح المتجر واضغط «تفعيل 🔔»', 'error');
+                } else if (osRes && osRes.reason === 'api_error') {
+                    showToast('خطأ OneSignal: ' + (osRes.error || 'تحقق من المفاتيح'), 'error');
+                } else if (localOk) {
+                    showToast('وصل الإشعار المحلي لجهازك ✓ (ولإشعار شاشة القفل أدخل مفاتيح OneSignal)');
+                } else {
+                    showToast('تعذّر إرسال إشعار الجهاز — تأكد من فتح رابط GitHub في Chrome ومنح إذن الإشعارات', 'error');
+                }
+                refreshAdminPushDiagnostics();
             }
 
             async function dispatchSystemNotification(title, body, tag, onClickFn, productId) {
@@ -4925,9 +5077,11 @@
                             const tsVal = Number(payload && payload.data) || 0;
                             if (tsVal > 0 && tsVal > lastStreamAlertAt) {
                                 const hadPrev = lastStreamAlertAt > 0;
-                                lastStreamAlertAt = tsVal;
-                                if (hadPrev) {
-                                    syncFromFirebase(true);
+                                if (!hadPrev) {
+                                    lastStreamAlertAt = tsVal;
+                                } else {
+                                    // نُبقي lastStreamAlertAt قبل التحديث حتى يكتشف syncFromFirebase وجود تنبيه جديد ويجلب المنتجات فوراً
+                                    syncFromFirebase(true, true);
                                 }
                             }
                         } catch (e) {}
@@ -4946,7 +5100,7 @@
                 }
             }
 
-            async function syncFromFirebase(silent) {
+            async function syncFromFirebase(silent, forceAlertSync) {
                 try {
                     await flushSyncQueue();
                     const adminToken = await getValidAdminIdToken();
@@ -4959,7 +5113,7 @@
                     }
                     const remoteProductsVer = (fbSetObj && typeof fbSetObj === 'object' && Number(fbSetObj.productsUpdatedAt)) ? Number(fbSetObj.productsUpdatedAt) : 0;
                     const remoteAlertAt = (fbSetObj && typeof fbSetObj === 'object' && Number(fbSetObj.lastAlertAt)) ? Number(fbSetObj.lastAlertAt) : 0;
-                    const hasNewAlert = remoteAlertAt > 0 && remoteAlertAt !== lastStreamAlertAt;
+                    const hasNewAlert = Boolean(forceAlertSync) || (remoteAlertAt > 0 && remoteAlertAt !== lastStreamAlertAt);
                     const shouldFetchProducts = (Date.now() - lastLocalProductsSaveAt > 6000) && (
                         lastFullProductsFetchAt === 0 ||
                         products.length === 0 ||
@@ -5207,7 +5361,10 @@
                         } catch (e3) {}
                     }
                 }
+                let firstAlertToPush = null;
                 if (alertsToPublish) {
+                    const arrAl = (Array.isArray(alertsToPublish) ? alertsToPublish : [alertsToPublish]).filter(a => a && a.id);
+                    if (arrAl.length > 0) firstAlertToPush = arrAl[0];
                     queueStoreAlertsIntoSettings(alertsToPublish, true);
                 }
                 const nowTs = Date.now();
@@ -5217,6 +5374,17 @@
                 try { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(storeSettings)); } catch (e) {}
                 const prodRes = await fbPut('products', products);
                 await fbPut('settings', storeSettings);
+                if (firstAlertToPush) {
+                    const disp = formatAlertDisplay(firstAlertToPush);
+                    const pushRes = await sendOneSignalPushBroadcast(disp.sysTitle, disp.sysBody, firstAlertToPush.productId || '');
+                    if (prodRes && typeof prodRes === 'object') {
+                        prodRes.__pushRes = pushRes;
+                    }
+                    // إذا لم يكن OneSignal مربوطاً بعد، أظهر إشعار تأكيد محلي على جهاز المدير إن كان الإذن مفعّلاً
+                    if (!pushRes || !pushRes.ok) {
+                        dispatchSystemNotification(disp.sysTitle, disp.sysBody, 'local_pub_' + firstAlertToPush.id, null, firstAlertToPush.productId || '');
+                    }
+                }
                 updateHeaderNotifBadge();
                 return prodRes;
             }
@@ -7176,6 +7344,10 @@
                 });
                 queueStoreAlertsIntoSettings(couponAlert, true);
                 saveSettings();
+                try {
+                    const cDisp = formatAlertDisplay(couponAlert);
+                    sendOneSignalPushBroadcast(cDisp.sysTitle, cDisp.sysBody, '');
+                } catch (e) {}
                 renderAdminCouponsList();
                 resetAdminCouponCategoriesPicker();
                 codeInput.value = '';
@@ -10628,7 +10800,7 @@
 
                 if (nextTab === 'orders') renderAdminOrdersList();
                 if (nextTab === 'prices') renderAdminPricesList();
-                if (nextTab === 'settings') { syncContactAndPaymentDisplays(); renderAdminCategoryImagesList(); }
+                if (nextTab === 'settings') { syncContactAndPaymentDisplays(); renderAdminCategoryImagesList(); refreshAdminPushDiagnostics(); }
             }
 
             /**
@@ -11695,11 +11867,18 @@
                     const fbRes = await saveProducts(alertToSend);
                     lastLocalProductsSaveAt = Date.now();
                     if (fbRes && fbRes.ok) {
-                        showToast(categoryChanged
-                            ? `تم حفظ التعديلات ونقل المنتج إلى ${cat.name} ✓`
-                            : (existing
-                                ? (alertToSend ? '🔔 تم حفظ التعديلات وإرسال إشعار للزبائن أونلاين ✓' : 'تم حفظ تعديلات المنتج ورفعها أونلاين ✓')
-                                : '🔔 تمت إضافة المنتج الجديد وإرسال الإشعار لجميع الزبائن أونلاين ✓'));
+                        const pr = fbRes.__pushRes;
+                        if (alertToSend && pr && pr.ok) {
+                            showToast(`🔔 تم النشر وإرسال إشعار لشاشة القفل (${pr.recipients > 0 ? pr.recipients + ' جهاز' : 'نجح ✓'})`);
+                        } else if (alertToSend && pr && pr.reason === 'api_error') {
+                            showToast('✓ تم حفظ المنتج، لكن فشل OneSignal — راجع التشخيص بالإعدادات', 'error');
+                        } else {
+                            showToast(categoryChanged
+                                ? `تم حفظ التعديلات ونقل المنتج إلى ${cat.name} ✓`
+                                : (existing
+                                    ? (alertToSend ? '🔔 تم حفظ التعديلات ونشر الإشعار أونلاين ✓' : 'تم حفظ تعديلات المنتج ورفعها أونلاين ✓')
+                                    : '🔔 تمت إضافة المنتج الجديد ونشر الإشعار أونلاين ✓'));
+                        }
                     } else {
                         showToast(existing ? 'تم الحفظ محلياً (تحقق من اتصال الإنترنت أو دخول Firebase)' : 'تمت الإضافة محلياً (تأكد من ربط حساب المدير في Firebase)', 'error');
                     }
@@ -11916,6 +12095,8 @@
                 dismissDeviceNotifBanner,
                 sendTestDeviceNotification,
                 sendCustomBroadcastNotification,
+                refreshAdminPushDiagnostics,
+                runFullPushSystemTest,
                 closeProductDetails,
                 editProductFromDetails,
                 addToCart,
